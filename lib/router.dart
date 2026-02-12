@@ -1,0 +1,64 @@
+import 'package:flutter/material.dart';
+import 'package:zapzap/common/widgets/error.dart';
+import 'package:zapzap/features/auth/screens/login_screen.dart';
+import 'package:zapzap/features/auth/screens/otp_screen.dart';
+import 'package:zapzap/features/auth/screens/user_information_screen.dart';
+import 'package:zapzap/features/chat/screens/mobile_chat_screen.dart';
+import 'package:zapzap/features/group/screens/create_group_screen.dart';
+import 'package:zapzap/features/status/screens/status_screen.dart';
+import 'package:zapzap/models/status_model.dart';
+import 'package:zapzap/features/select_contacts/screens/select_contacts_screen.dart';
+import 'package:zapzap/features/theme/screens/design_settings_screen.dart';
+import 'package:zapzap/mobile_layout_screen.dart';
+
+Route<dynamic> generateRoute(RouteSettings settings) {
+  switch (settings.name) {
+    case LoginScreen.routeName:
+      return MaterialPageRoute(
+        builder: (context) => const LoginScreen(),
+      );
+    case OTPScreen.routeName:
+      final verificationId = settings.arguments as String;
+      return MaterialPageRoute(
+        builder: (context) => OTPScreen(verificationId: verificationId),
+      );
+    case UserInformationScreen.routeName:
+      return MaterialPageRoute(
+        builder: (context) => const UserInformationScreen(),
+      );
+    case StatusScreen.routeName:
+      final status = settings.arguments as Status;
+      return MaterialPageRoute(
+        builder: (context) => StatusScreen(status: status),
+      );
+    case CreateGroupScreen.routeName:
+      return MaterialPageRoute(
+        builder: (context) => const CreateGroupScreen(),
+      );
+    case SelectContactsScreen.routeName:
+      return MaterialPageRoute(
+        builder: (context) => const SelectContactsScreen(),
+      );
+    case MobileChatScreen.routeName:
+      final arguments = settings.arguments as Map<String, dynamic>;
+      final name = arguments['name'] as String;
+      final uid = arguments['uid'] as String;
+      return MaterialPageRoute(
+        builder: (context) => MobileChatScreen(name: name, uid: uid),
+      );
+    case MobileLayoutScreen.routeName:
+      return MaterialPageRoute(
+        builder: (context) => const MobileLayoutScreen(),
+      );
+    case DesignSettingsScreen.routeName:
+      return MaterialPageRoute(
+        builder: (context) => const DesignSettingsScreen(),
+      );
+    default:
+      return MaterialPageRoute(
+        builder: (context) => const Scaffold(
+          body: ErrorScreen(error: 'Essa pagina nao existe.'),
+        ),
+      );
+  }
+}
