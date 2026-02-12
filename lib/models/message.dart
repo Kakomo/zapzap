@@ -1,4 +1,4 @@
-import 'package:zapzap/common/enums/message_enum.dart';
+import 'package:zapzap/utils/enums/message_enum.dart';
 
 class Message {
   final String senderId;

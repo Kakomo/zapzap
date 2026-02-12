@@ -1,22 +1,36 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zapzap/features/theme/controller/theme_controller.dart';
-import 'package:zapzap/mobile_layout_screen.dart';
+import 'package:provider/provider.dart';
+import 'package:zapzap/controllers/chat_controller.dart';
+import 'package:zapzap/controllers/group_controller.dart';
+import 'package:zapzap/controllers/status_controller.dart';
+import 'package:zapzap/controllers/contact_controller.dart';
+import 'package:zapzap/controllers/theme_controller.dart';
+import 'package:zapzap/views/screens/mobile_layout_screen.dart';
 import 'package:zapzap/router.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
-    const ProviderScope(child: ZapZapApp()),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ChatController()),
+        ChangeNotifierProvider(create: (_) => GroupController()),
+        ChangeNotifierProvider(create: (_) => StatusController()),
+        ChangeNotifierProvider(create: (_) => ContactController()),
+        ChangeNotifierProvider(create: (_) => ThemeController()),
+      ],
+      child: const ZapZapApp(),
+    ),
   );
 }
 
-class ZapZapApp extends ConsumerWidget {
+class ZapZapApp extends StatelessWidget {
   const ZapZapApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appTheme = ref.watch(themeControllerProvider);
+  Widget build(BuildContext context) {
+    final themeCtrl = context.watch<ThemeController>();
+    final appTheme = themeCtrl.theme;
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,

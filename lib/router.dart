@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:zapzap/common/widgets/error.dart';
-import 'package:zapzap/features/auth/screens/login_screen.dart';
-import 'package:zapzap/features/auth/screens/otp_screen.dart';
-import 'package:zapzap/features/auth/screens/user_information_screen.dart';
-import 'package:zapzap/features/chat/screens/mobile_chat_screen.dart';
-import 'package:zapzap/features/group/screens/create_group_screen.dart';
-import 'package:zapzap/features/status/screens/status_screen.dart';
+import 'package:zapzap/views/widgets/error.dart';
+import 'package:zapzap/views/screens/login_screen.dart';
+import 'package:zapzap/views/screens/otp_screen.dart';
+import 'package:zapzap/views/screens/user_information_screen.dart';
+import 'package:zapzap/views/screens/mobile_chat_screen.dart';
+import 'package:zapzap/views/screens/create_group_screen.dart';
+import 'package:zapzap/views/screens/status_screen.dart';
 import 'package:zapzap/models/status_model.dart';
-import 'package:zapzap/features/select_contacts/screens/select_contacts_screen.dart';
-import 'package:zapzap/features/theme/screens/design_settings_screen.dart';
-import 'package:zapzap/mobile_layout_screen.dart';
+import 'package:zapzap/views/screens/select_contacts_screen.dart';
+import 'package:zapzap/views/screens/design_settings_screen.dart';
+import 'package:zapzap/views/screens/mobile_layout_screen.dart';
 
 Route<dynamic> generateRoute(RouteSettings settings) {
   switch (settings.name) {
