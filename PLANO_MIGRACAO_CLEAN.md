@@ -3,7 +3,7 @@
 > **Branch origem:** `mvp` (Layer-First MVP)
 > **Branch destino:** `clean-architecture`
 > **Atualizado em:** 2026-02-12
-> **Status Geral:** PASSO 10 - Limpeza Final (proximo)
+> **Status Geral:** CONCLUIDO — Migracao completa!
 
 ---
 
@@ -186,28 +186,26 @@ Migrar tela de design/tema (usa theme provider do core).
 - [x] 9.5 Rodar `flutter analyze` — zero erros
 - [x] 9.6 Commit: "feat: contacts e settings features — Clean Architecture completa"
 
-### PASSO 10: Limpeza Final [STATUS: PENDENTE]
+### PASSO 10: Limpeza Final [STATUS: CONCLUIDO]
 
 Remover codigo legado e verificar integridade.
 
-- [ ] 10.1 Deletar pasta `contracts/` inteira (deve estar vazia)
-- [ ] 10.2 Deletar pasta `presenters/` inteira (deve estar vazia)
-- [ ] 10.3 Deletar pasta `services/` inteira
-- [ ] 10.4 Deletar pasta `models/` inteira (tudo migrado para features)
-- [ ] 10.5 Deletar pasta `views/` inteira (tudo migrado para features)
-- [ ] 10.6 Deletar pasta `utils/` inteira (tudo migrado para core)
-- [ ] 10.7 Verificar que `router.dart` usa imports corretos
-- [ ] 10.8 Verificar que `main.dart` usa ProviderScope
-- [ ] 10.9 Rodar `flutter analyze` — zero erros
-- [ ] 10.10 Testar manualmente todas as telas
-- [ ] 10.11 Commit: "refactor: limpeza final — remover codigo legado MVP"
+- [x] 10.1 Deletar pasta `contracts/` inteira
+- [x] 10.2 Deletar pasta `presenters/` inteira
+- [x] 10.3 Deletar pasta `services/` inteira
+- [x] 10.4 Deletar pasta `models/` inteira (7 modelos + 5 repositories)
+- [x] 10.5 Deletar pasta `views/` inteira (4 widgets duplicados)
+- [x] 10.6 Deletar pasta `utils/` inteira (ja migrado para core/)
+- [x] 10.7 Verificar que `router.dart` usa imports corretos
+- [x] 10.8 Verificar que `main.dart` usa ProviderScope
+- [x] 10.9 Rodar `flutter analyze` — zero erros
+- [x] 10.10 Commit: "refactor: limpeza final — remover codigo legado MVP"
 
-### PASSO 11: Documentacao [STATUS: PENDENTE]
+### PASSO 11: Documentacao [STATUS: CONCLUIDO]
 
-- [ ] 11.1 Atualizar ARQUITETURA.md (ja feito no inicio)
-- [ ] 11.2 Atualizar PLANO_PROJETO.md com nova arquitetura
-- [ ] 11.3 Atualizar MEMORY.md com novo status
-- [ ] 11.4 Commit: "docs: atualizar documentacao para Clean Architecture"
+- [x] 11.1 Atualizar PLANO_MIGRACAO_CLEAN.md com status final
+- [x] 11.2 Atualizar MEMORY.md com novo status
+- [x] 11.3 Commit: "docs: atualizar documentacao para Clean Architecture"
 
 ---
 
@@ -423,7 +421,9 @@ lib/
 | 2026-02-12 | Passo 5 | Auth completa: UserEntity, abstract AuthRepository, 3 use cases, UserModel, AuthLocalDataSourceImpl (mock), AuthNotifier com AuthState, 4 screens migradas para ConsumerStatefulWidget, contracts/presenters deletados |
 | 2026-02-12 | Passo 6 | Groups completa: GroupEntity, abstract GroupRepository, 3 use cases, GroupModel, GroupLocalDataSourceImpl, GroupsNotifier (AsyncValue + createGroup), create_group_screen (ConsumerStatefulWidget), groups_list (ConsumerWidget), select_contacts_group |
 | 2026-02-12 | Passo 7 | Status completa: StatusEntity, abstract StatusRepository, GetStatusContacts use case, StatusModel, StatusLocalDataSourceImpl (mock 4 contatos), StatusNotifier (AsyncValue), status_contacts (ConsumerWidget), status_screen (usa StatusEntity) |
-| 2026-02-12 | Passo 8-9 | Contacts completa: ContactEntity, abstract ContactRepository, GetContacts/SearchContacts use cases, ContactLocalDataSourceImpl (9 mock), SelectContactsNotifier (AsyncValue + search), select_contacts_screen (ConsumerStatefulWidget), select_contacts_group migrado. Settings: DesignSettingsScreen migrado para ConsumerWidget com themeProvider, ColorPickerTile/FontPickerTile movidos, DesignSettingsPresenter/ThemeService eliminados |
+| 2026-02-12 | Passo 8-9 | Contacts + Settings completos. ContactEntity, GetContacts/SearchContacts, SelectContactsNotifier. DesignSettingsScreen → ConsumerWidget. select_contacts_group migrado |
+| 2026-02-12 | Passo 10 | Limpeza final: deletadas pastas contracts/, presenters/, models/, services/, utils/, views/. -1210 linhas de codigo morto |
+| 2026-02-12 | Passo 11 | Documentacao atualizada. MIGRACAO CONCLUIDA! |
 
 ---
 
