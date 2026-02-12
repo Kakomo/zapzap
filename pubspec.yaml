@@ -33,8 +33,11 @@ dependencies:
 
   cupertino_icons: ^1.0.8
 
-  # State Management
+  # State Management + DI
+  flutter_riverpod: ^2.6.1
 
+  # Functional Programming (Either para error handling)
+  fpdart: ^1.1.0
 
   # Firebase
   firebase_core: ^3.12.1
