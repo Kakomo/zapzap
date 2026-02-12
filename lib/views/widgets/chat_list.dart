@@ -1,16 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
-import 'package:zapzap/controllers/chat_controller.dart';
-import 'package:zapzap/controllers/theme_controller.dart';
+import 'package:zapzap/models/app_theme_model.dart';
+import 'package:zapzap/models/message.dart';
+import 'package:zapzap/utils/message_reply.dart';
 import 'package:zapzap/views/widgets/my_message_card.dart';
 import 'package:zapzap/views/widgets/sender_message_card.dart';
 
 class ChatList extends StatefulWidget {
-  final String contactId;
+  final List<Message> messages;
+  final String currentUserId;
+  final AppThemeModel appTheme;
+  final ValueChanged<MessageReply> onSwipeReply;
+  final VoidCallback onMessagesDisplayed;
 
-  const ChatList({super.key, required this.contactId});
+  const ChatList({
+    super.key,
+    required this.messages,
+    required this.currentUserId,
+    required this.appTheme,
+    required this.onSwipeReply,
+    required this.onMessagesDisplayed,
+  });
 
   @override
   State<ChatList> createState() => _ChatListState();
@@ -27,14 +38,9 @@ class _ChatListState extends State<ChatList> {
 
   @override
   Widget build(BuildContext context) {
-    final chatCtrl = context.watch<ChatController>();
-    final messages = chatCtrl.getMessages(widget.contactId);
-    final appTheme = context.watch<ThemeController>().theme;
-    final currentUserId = chatCtrl.currentUserId;
-
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.read<ChatController>().markSeen(widget.contactId);
+      widget.onMessagesDisplayed();
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
@@ -46,12 +52,12 @@ class _ChatListState extends State<ChatList> {
 
     return ListView.builder(
       controller: _scrollController,
-      itemCount: messages.length,
+      itemCount: widget.messages.length,
       itemBuilder: (context, index) {
-        final message = messages[index];
+        final message = widget.messages[index];
         final time = DateFormat.Hm().format(message.timeSent);
 
-        if (message.senderId == currentUserId) {
+        if (message.senderId == widget.currentUserId) {
           return MyMessageCard(
             message: message.text,
             date: time,
@@ -60,13 +66,13 @@ class _ChatListState extends State<ChatList> {
             username: message.repliedTo,
             repliedMessageType: message.repliedMessageType,
             isSeen: message.isSeen,
-            appTheme: appTheme,
+            appTheme: widget.appTheme,
             onLeftSwipe: () {
-              context.read<ChatController>().setReply(MessageReply(
-                    message: message.text,
-                    isMe: true,
-                    messageEnum: message.type,
-                  ));
+              widget.onSwipeReply(MessageReply(
+                message: message.text,
+                isMe: true,
+                messageEnum: message.type,
+              ));
             },
           );
         }
@@ -77,13 +83,13 @@ class _ChatListState extends State<ChatList> {
           repliedText: message.repliedMessage,
           username: message.repliedTo,
           repliedMessageType: message.repliedMessageType,
-          appTheme: appTheme,
+          appTheme: widget.appTheme,
           onRightSwipe: () {
-            context.read<ChatController>().setReply(MessageReply(
-                  message: message.text,
-                  isMe: false,
-                  messageEnum: message.type,
-                ));
+            widget.onSwipeReply(MessageReply(
+              message: message.text,
+              isMe: false,
+              messageEnum: message.type,
+            ));
           },
         );
       },

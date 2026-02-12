@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:zapzap/controllers/chat_controller.dart';
+import 'package:zapzap/utils/message_reply.dart';
 import 'package:zapzap/views/widgets/display_text_image_gif.dart';
 
 class MessageReplyPreview extends StatelessWidget {
-  const MessageReplyPreview({super.key});
+  final MessageReply messageReply;
+  final VoidCallback onCancelReply;
+
+  const MessageReplyPreview({
+    super.key,
+    required this.messageReply,
+    required this.onCancelReply,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final messageReply = context.watch<ChatController>().currentReply;
-
     return Container(
       width: 350,
       padding: const EdgeInsets.all(8),
@@ -27,7 +31,7 @@ class MessageReplyPreview extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  messageReply!.isMe ? 'Eu' : 'Contato',
+                  messageReply.isMe ? 'Eu' : 'Contato',
                   style: Theme.of(context)
                       .textTheme
                       .bodyMedium
@@ -35,7 +39,7 @@ class MessageReplyPreview extends StatelessWidget {
                 ),
               ),
               GestureDetector(
-                onTap: () => context.read<ChatController>().clearReply(),
+                onTap: onCancelReply,
                 child: const Icon(Icons.close, size: 16),
               ),
             ],

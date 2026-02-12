@@ -5,6 +5,8 @@ import 'package:zapzap/models/status_model.dart';
 const _uuid = Uuid();
 
 class StatusRepository {
+  static final StatusRepository instance = StatusRepository._();
+
   final List<Status> _statuses = [
     Status(
       uid: 'marx',
@@ -54,6 +56,8 @@ class StatusRepository {
       whoCanSee: ['me'],
     ),
   ];
+
+  StatusRepository._();
 
   List<Status> getStatuses() {
     final cutoff = DateTime.now().subtract(const Duration(hours: 24));

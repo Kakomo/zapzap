@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:zapzap/contracts/mobile_chat_contract.dart';
+import 'package:zapzap/presenters/mobile_chat_presenter.dart';
+import 'package:zapzap/models/app_theme_model.dart';
+import 'package:zapzap/models/message.dart';
+import 'package:zapzap/services/theme_service.dart';
 import 'package:zapzap/utils/colors.dart';
+import 'package:zapzap/utils/enums/message_enum.dart';
+import 'package:zapzap/utils/message_reply.dart';
 import 'package:zapzap/utils/mock_profile_pics.dart';
 import 'package:zapzap/views/widgets/profile_avatar.dart';
 import 'package:zapzap/views/widgets/bottom_chat_field.dart';
 import 'package:zapzap/views/widgets/chat_list.dart';
 
-class MobileChatScreen extends StatelessWidget {
+class MobileChatScreen extends StatefulWidget {
   static const routeName = '/mobile-chat';
 
   final String name;
@@ -18,14 +25,58 @@ class MobileChatScreen extends StatelessWidget {
   });
 
   @override
+  State<MobileChatScreen> createState() => _MobileChatScreenState();
+}
+
+class _MobileChatScreenState extends State<MobileChatScreen>
+    implements MobileChatViewContract {
+  late final MobileChatPresenter _presenter;
+  List<Message> _messages = [];
+  MessageReply? _currentReply;
+  final _messageController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _presenter = MobileChatPresenter(this);
+    _presenter.loadMessages(widget.uid);
+  }
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void showMessages(List<Message> messages) {
+    setState(() => _messages = messages);
+  }
+
+  @override
+  void showReplyPreview(MessageReply reply) {
+    setState(() => _currentReply = reply);
+  }
+
+  @override
+  void clearReplyPreview() {
+    setState(() => _currentReply = null);
+  }
+
+  @override
+  void clearTextField() {
+    _messageController.clear();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Row(
           children: [
             ProfileAvatar(
-              imageUrl: mockProfilePics[uid],
-              name: name,
+              imageUrl: mockProfilePics[widget.uid],
+              name: widget.name,
               radius: 18,
             ),
             const SizedBox(width: 10),
@@ -33,7 +84,7 @@ class MobileChatScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  name,
+                  widget.name,
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 Text(
@@ -61,16 +112,39 @@ class MobileChatScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ChatList(contactId: uid),
-          ),
-          BottomChatField(
-            contactId: uid,
-            contactName: name,
-          ),
-        ],
+      body: ValueListenableBuilder<AppThemeModel>(
+        valueListenable: ThemeService.instance.theme,
+        builder: (context, appTheme, _) {
+          return Column(
+            children: [
+              Expanded(
+                child: ChatList(
+                  messages: _messages,
+                  currentUserId: _presenter.currentUserId,
+                  appTheme: appTheme,
+                  onSwipeReply: (reply) => _presenter.setReply(reply),
+                  onMessagesDisplayed: () {
+                    _presenter.markSeen(widget.uid);
+                  },
+                ),
+              ),
+              BottomChatField(
+                messageReply: _currentReply,
+                appTheme: appTheme,
+                messageController: _messageController,
+                onSend: (text) {
+                  _presenter.sendMessage(
+                    contactId: widget.uid,
+                    contactName: widget.name,
+                    text: text,
+                    type: MessageEnum.text,
+                  );
+                },
+                onCancelReply: () => _presenter.clearReply(),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

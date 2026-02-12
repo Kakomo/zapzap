@@ -1,27 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:zapzap/controllers/chat_controller.dart';
-import 'package:zapzap/controllers/group_controller.dart';
-import 'package:zapzap/controllers/status_controller.dart';
-import 'package:zapzap/controllers/contact_controller.dart';
-import 'package:zapzap/controllers/theme_controller.dart';
+import 'package:zapzap/models/app_theme_model.dart';
+import 'package:zapzap/services/theme_service.dart';
 import 'package:zapzap/views/screens/mobile_layout_screen.dart';
 import 'package:zapzap/router.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => ChatController()),
-        ChangeNotifierProvider(create: (_) => GroupController()),
-        ChangeNotifierProvider(create: (_) => StatusController()),
-        ChangeNotifierProvider(create: (_) => ContactController()),
-        ChangeNotifierProvider(create: (_) => ThemeController()),
-      ],
-      child: const ZapZapApp(),
-    ),
-  );
+  runApp(const ZapZapApp());
 }
 
 class ZapZapApp extends StatelessWidget {
@@ -29,31 +14,33 @@ class ZapZapApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeCtrl = context.watch<ThemeController>();
-    final appTheme = themeCtrl.theme;
-
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'ZapZap',
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: appTheme.backgroundColor,
-        appBarTheme: AppBarTheme(backgroundColor: appTheme.appBarColor),
-        colorScheme: ColorScheme.dark(
-          primary: appTheme.primaryColor,
-          secondary: appTheme.primaryColor,
-        ),
-        textTheme: _scaleTextTheme(
-          ThemeData.dark().textTheme,
-          appTheme.fontFamily,
-          appTheme.fontSize / 14.0,
-        ),
-        floatingActionButtonTheme: FloatingActionButtonThemeData(
-          backgroundColor: appTheme.primaryColor,
-          foregroundColor: Colors.white,
-        ),
-      ),
-      onGenerateRoute: generateRoute,
-      home: const MobileLayoutScreen(),
+    return ValueListenableBuilder<AppThemeModel>(
+      valueListenable: ThemeService.instance.theme,
+      builder: (context, appTheme, _) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'ZapZap',
+          theme: ThemeData.dark().copyWith(
+            scaffoldBackgroundColor: appTheme.backgroundColor,
+            appBarTheme: AppBarTheme(backgroundColor: appTheme.appBarColor),
+            colorScheme: ColorScheme.dark(
+              primary: appTheme.primaryColor,
+              secondary: appTheme.primaryColor,
+            ),
+            textTheme: _scaleTextTheme(
+              ThemeData.dark().textTheme,
+              appTheme.fontFamily,
+              appTheme.fontSize / 14.0,
+            ),
+            floatingActionButtonTheme: FloatingActionButtonThemeData(
+              backgroundColor: appTheme.primaryColor,
+              foregroundColor: Colors.white,
+            ),
+          ),
+          onGenerateRoute: generateRoute,
+          home: const MobileLayoutScreen(),
+        );
+      },
     );
   }
 }

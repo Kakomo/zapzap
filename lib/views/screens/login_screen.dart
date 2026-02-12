@@ -1,9 +1,8 @@
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:zapzap/controllers/auth_controller.dart';
+import 'package:zapzap/contracts/login_contract.dart';
+import 'package:zapzap/presenters/login_presenter.dart';
 import 'package:zapzap/utils/colors.dart';
-import 'package:zapzap/utils/utils.dart';
 import 'package:zapzap/views/widgets/custom_button.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -15,14 +14,29 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends State<LoginScreen>
+    implements LoginViewContract {
+  late final LoginPresenter _presenter;
   final phoneController = TextEditingController();
   Country? country;
+
+  @override
+  void initState() {
+    super.initState();
+    _presenter = LoginPresenter(this);
+  }
 
   @override
   void dispose() {
     phoneController.dispose();
     super.dispose();
+  }
+
+  @override
+  void showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   void pickCountry() {
@@ -38,18 +52,12 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void sendPhoneNumber() {
-    String phoneNumber = phoneController.text.trim();
-    if (country != null && phoneNumber.isNotEmpty) {
-      context.read<AuthController>().signInWithPhone(
-            context,
-            '+${country!.phoneCode}$phoneNumber',
-          );
-    } else {
-      showSnackBar(
-        context: context,
-        content: 'Preencha todos os campos.',
-      );
+    if (country == null) {
+      showError('Escolha um pais primeiro.');
+      return;
     }
+    final phoneNumber = '+${country!.phoneCode}${phoneController.text.trim()}';
+    _presenter.signInWithPhone(context, phoneNumber);
   }
 
   @override

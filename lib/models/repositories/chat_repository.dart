@@ -134,10 +134,12 @@ Map<String, List<Message>> _buildMockMessages() {
 }
 
 class ChatRepository {
+  static final ChatRepository instance = ChatRepository._();
+
   final List<ChatContact> _contacts;
   final Map<String, List<Message>> _messages;
 
-  ChatRepository()
+  ChatRepository._()
       : _contacts = List.from(_mockContacts),
         _messages = _buildMockMessages();
 

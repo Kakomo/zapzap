@@ -1,19 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
-import 'package:zapzap/controllers/chat_controller.dart';
+import 'package:zapzap/contracts/contacts_list_contract.dart';
+import 'package:zapzap/presenters/contacts_list_presenter.dart';
+import 'package:zapzap/models/chat_contact.dart';
 import 'package:zapzap/utils/colors.dart';
 import 'package:zapzap/views/screens/mobile_chat_screen.dart';
 import 'package:zapzap/views/widgets/profile_avatar.dart';
 
-class ContactsList extends StatelessWidget {
+class ContactsList extends StatefulWidget {
   const ContactsList({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final contacts = context.watch<ChatController>().contacts;
+  State<ContactsList> createState() => _ContactsListState();
+}
 
-    if (contacts.isEmpty) {
+class _ContactsListState extends State<ContactsList>
+    implements ContactsListViewContract {
+  late final ContactsListPresenter _presenter;
+  List<ChatContact> _contacts = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _presenter = ContactsListPresenter(this);
+    _presenter.loadContacts();
+  }
+
+  @override
+  void showContacts(List<ChatContact> contacts) {
+    setState(() => _contacts = contacts);
+  }
+
+  @override
+  void navigateToChat(String name, String uid) {
+    Navigator.pushNamed(
+      context,
+      MobileChatScreen.routeName,
+      arguments: {'name': name, 'uid': uid},
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_contacts.isEmpty) {
       return const Center(
         child: Text(
           'Nenhuma conversa ainda.',
@@ -24,22 +53,13 @@ class ContactsList extends StatelessWidget {
 
     return ListView.builder(
       shrinkWrap: true,
-      itemCount: contacts.length,
+      itemCount: _contacts.length,
       itemBuilder: (context, index) {
-        final contact = contacts[index];
+        final contact = _contacts[index];
         return Column(
           children: [
             InkWell(
-              onTap: () {
-                Navigator.pushNamed(
-                  context,
-                  MobileChatScreen.routeName,
-                  arguments: {
-                    'name': contact.name,
-                    'uid': contact.contactId,
-                  },
-                );
-              },
+              onTap: () => navigateToChat(contact.name, contact.contactId),
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 8.0),
                 child: ListTile(

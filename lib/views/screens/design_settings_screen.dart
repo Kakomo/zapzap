@@ -1,27 +1,50 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:zapzap/controllers/theme_controller.dart';
+import 'package:zapzap/contracts/design_settings_contract.dart';
+import 'package:zapzap/presenters/design_settings_presenter.dart';
 import 'package:zapzap/models/app_theme_model.dart';
 import 'package:zapzap/views/widgets/color_picker_tile.dart';
 import 'package:zapzap/views/widgets/font_picker_tile.dart';
 
-class DesignSettingsScreen extends StatelessWidget {
+class DesignSettingsScreen extends StatefulWidget {
   static const routeName = '/design-settings';
 
   const DesignSettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final theme = context.watch<ThemeController>().theme;
-    final controller = context.read<ThemeController>();
+  State<DesignSettingsScreen> createState() => _DesignSettingsScreenState();
+}
 
+class _DesignSettingsScreenState extends State<DesignSettingsScreen>
+    implements DesignSettingsViewContract {
+  late final DesignSettingsPresenter _presenter;
+  AppThemeModel _theme = const AppThemeModel();
+
+  @override
+  void initState() {
+    super.initState();
+    _presenter = DesignSettingsPresenter(this);
+    _presenter.loadTheme();
+  }
+
+  @override
+  void dispose() {
+    _presenter.dispose();
+    super.dispose();
+  }
+
+  @override
+  void showTheme(AppThemeModel theme) {
+    setState(() => _theme = theme);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Design'),
       ),
       body: ListView(
         children: [
-          // Pre-sets
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
@@ -37,23 +60,21 @@ class DesignSettingsScreen extends StatelessWidget {
             label: 'WhatsApp Original',
             icon: Icons.chat_bubble,
             color: const Color(0xFF00A884),
-            onTap: () => controller.applyPreset(AppThemeModel.whatsappOriginal),
+            onTap: () => _presenter.applyPreset(AppThemeModel.whatsappOriginal),
           ),
           _PresetTile(
             label: 'Dark',
             icon: Icons.dark_mode,
             color: const Color(0xFF00BFA5),
-            onTap: () => controller.applyPreset(AppThemeModel.dark),
+            onTap: () => _presenter.applyPreset(AppThemeModel.dark),
           ),
           _PresetTile(
             label: 'Light',
             icon: Icons.light_mode,
             color: const Color(0xFF075E54),
-            onTap: () => controller.applyPreset(AppThemeModel.light),
+            onTap: () => _presenter.applyPreset(AppThemeModel.light),
           ),
           const Divider(),
-
-          // Cores
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Text(
@@ -67,37 +88,35 @@ class DesignSettingsScreen extends StatelessWidget {
           ),
           ColorPickerTile(
             label: 'Cor Primaria',
-            currentColor: theme.primaryColor,
-            onColorChanged: controller.setPrimaryColor,
+            currentColor: _theme.primaryColor,
+            onColorChanged: _presenter.setPrimaryColor,
           ),
           ColorPickerTile(
             label: 'Cor de Fundo',
-            currentColor: theme.backgroundColor,
-            onColorChanged: controller.setBackgroundColor,
+            currentColor: _theme.backgroundColor,
+            onColorChanged: _presenter.setBackgroundColor,
           ),
           ColorPickerTile(
             label: 'Cor da AppBar',
-            currentColor: theme.appBarColor,
-            onColorChanged: controller.setAppBarColor,
+            currentColor: _theme.appBarColor,
+            onColorChanged: _presenter.setAppBarColor,
           ),
           ColorPickerTile(
             label: 'Cor da Mensagem Enviada',
-            currentColor: theme.messageColor,
-            onColorChanged: controller.setMessageColor,
+            currentColor: _theme.messageColor,
+            onColorChanged: _presenter.setMessageColor,
           ),
           ColorPickerTile(
             label: 'Cor da Mensagem Recebida',
-            currentColor: theme.senderMessageColor,
-            onColorChanged: controller.setSenderMessageColor,
+            currentColor: _theme.senderMessageColor,
+            onColorChanged: _presenter.setSenderMessageColor,
           ),
           ColorPickerTile(
             label: 'Cor da Barra de Chat',
-            currentColor: theme.chatBarColor,
-            onColorChanged: controller.setChatBarColor,
+            currentColor: _theme.chatBarColor,
+            onColorChanged: _presenter.setChatBarColor,
           ),
           const Divider(),
-
-          // Fonte
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Text(
@@ -110,18 +129,16 @@ class DesignSettingsScreen extends StatelessWidget {
             ),
           ),
           FontPickerTile(
-            currentFont: theme.fontFamily,
-            currentSize: theme.fontSize,
-            onFontChanged: controller.setFontFamily,
-            onSizeChanged: controller.setFontSize,
+            currentFont: _theme.fontFamily,
+            currentSize: _theme.fontSize,
+            onFontChanged: _presenter.setFontFamily,
+            onSizeChanged: _presenter.setFontSize,
           ),
           const Divider(),
-
-          // Reset
           Padding(
             padding: const EdgeInsets.all(16),
             child: OutlinedButton.icon(
-              onPressed: controller.resetToDefault,
+              onPressed: _presenter.resetToDefault,
               icon: const Icon(Icons.restore),
               label: const Text('Restaurar Padrao'),
               style: OutlinedButton.styleFrom(
@@ -131,8 +148,6 @@ class DesignSettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-
-          // Preview
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Text(
@@ -144,7 +159,7 @@ class DesignSettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-          _ChatPreview(theme: theme),
+          _ChatPreview(theme: _theme),
           const SizedBox(height: 32),
         ],
       ),
@@ -195,7 +210,6 @@ class _ChatPreview extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // AppBar preview
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
@@ -219,7 +233,6 @@ class _ChatPreview extends StatelessWidget {
               ],
             ),
           ),
-          // Messages preview
           Padding(
             padding: const EdgeInsets.all(12),
             child: Column(
@@ -243,7 +256,6 @@ class _ChatPreview extends StatelessWidget {
               ],
             ),
           ),
-          // Chat bar preview
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(

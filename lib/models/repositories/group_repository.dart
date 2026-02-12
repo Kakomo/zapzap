@@ -7,8 +7,12 @@ const _uuid = Uuid();
 const _currentUserId = 'me';
 
 class GroupRepository {
+  static final GroupRepository instance = GroupRepository._();
+
   final List<Group> _groups = [];
   final Map<String, List<Message>> _messages = {};
+
+  GroupRepository._();
 
   List<Group> getGroups() {
     _groups.sort((a, b) => b.timeSent.compareTo(a.timeSent));

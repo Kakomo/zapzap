@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:zapzap/controllers/contact_controller.dart';
+import 'package:zapzap/contracts/select_contacts_contract.dart';
+import 'package:zapzap/presenters/select_contacts_presenter.dart';
+import 'package:zapzap/models/repositories/contact_repository.dart';
 import 'package:zapzap/utils/colors.dart';
 import 'package:zapzap/utils/mock_profile_pics.dart';
 import 'package:zapzap/views/widgets/profile_avatar.dart';
@@ -15,9 +16,18 @@ class SelectContactsScreen extends StatefulWidget {
   State<SelectContactsScreen> createState() => _SelectContactsScreenState();
 }
 
-class _SelectContactsScreenState extends State<SelectContactsScreen> {
+class _SelectContactsScreenState extends State<SelectContactsScreen>
+    implements SelectContactsViewContract {
+  late final SelectContactsPresenter _presenter;
   final _searchController = TextEditingController();
-  String _searchQuery = '';
+  List<ContactInfo> _contacts = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _presenter = SelectContactsPresenter(this);
+    _presenter.loadContacts();
+  }
 
   @override
   void dispose() {
@@ -25,24 +35,22 @@ class _SelectContactsScreenState extends State<SelectContactsScreen> {
     super.dispose();
   }
 
-  void _selectContact(String name, String id) {
+  @override
+  void showContacts(List<ContactInfo> contacts) {
+    setState(() => _contacts = contacts);
+  }
+
+  @override
+  void navigateToChat(String name, String uid) {
     Navigator.pushNamed(
       context,
       MobileChatScreen.routeName,
-      arguments: {'name': name, 'uid': id},
+      arguments: {'name': name, 'uid': uid},
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final contacts = context.watch<ContactController>().contacts;
-    final filtered = _searchQuery.isEmpty
-        ? contacts
-        : contacts
-            .where((c) =>
-                c.name.toLowerCase().contains(_searchQuery.toLowerCase()))
-            .toList();
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Selecionar contato'),
@@ -63,7 +71,7 @@ class _SelectContactsScreenState extends State<SelectContactsScreen> {
             padding: const EdgeInsets.all(10),
             child: TextField(
               controller: _searchController,
-              onChanged: (val) => setState(() => _searchQuery = val),
+              onChanged: (val) => _presenter.searchContacts(val),
               decoration: InputDecoration(
                 hintText: 'Pesquisar contatos...',
                 prefixIcon: const Icon(Icons.search),
@@ -78,11 +86,11 @@ class _SelectContactsScreenState extends State<SelectContactsScreen> {
           ),
           Expanded(
             child: ListView.builder(
-              itemCount: filtered.length,
+              itemCount: _contacts.length,
               itemBuilder: (context, index) {
-                final contact = filtered[index];
+                final contact = _contacts[index];
                 return InkWell(
-                  onTap: () => _selectContact(contact.name, contact.id),
+                  onTap: () => navigateToChat(contact.name, contact.id),
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: ListTile(

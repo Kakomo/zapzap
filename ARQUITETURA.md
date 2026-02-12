@@ -1,6 +1,6 @@
 # ZapZap - Documentacao de Arquitetura
 
-> **Branch:** `mvc` - Layer-First MVC com Provider/ChangeNotifier
+> **Branch:** `mvp` - Layer-First MVP (Model-View-Presenter)
 > **Atualizado em:** 2026-02-12
 
 ---
@@ -13,31 +13,32 @@
 4. [Fluxo de Dados](#fluxo-de-dados)
 5. [Camada de Dados (Model)](#camada-de-dados-model)
 6. [Camada de Acesso a Dados (Repository)](#camada-de-acesso-a-dados-repository)
-7. [Camada de Logica (Controller)](#camada-de-logica-controller)
-8. [Camada de UI (View)](#camada-de-ui-view)
-9. [Injecao de Dependencia](#injecao-de-dependencia)
-10. [Navegacao e Rotas](#navegacao-e-rotas)
-11. [Sistema de Tema](#sistema-de-tema)
-12. [Exemplo Completo: Enviar Mensagem](#exemplo-completo-enviar-mensagem)
-13. [Vantagens e Desvantagens](#vantagens-e-desvantagens)
-14. [Branches de Arquitetura](#branches-de-arquitetura)
+7. [Camada de Contratos (Contract)](#camada-de-contratos-contract)
+8. [Camada de Logica (Presenter)](#camada-de-logica-presenter)
+9. [Camada de Servicos (Service)](#camada-de-servicos-service)
+10. [Camada de UI (View)](#camada-de-ui-view)
+11. [Navegacao e Rotas](#navegacao-e-rotas)
+12. [Sistema de Tema](#sistema-de-tema)
+13. [Exemplo Completo: Enviar Mensagem](#exemplo-completo-enviar-mensagem)
 
 ---
 
 ## Visao Geral
 
-O ZapZap usa a arquitetura **MVC (Model-View-Controller)** com o pacote **provider** e **ChangeNotifier** como gerenciador de estado. A estrutura de pastas e **Layer-First** (organizada por camada, nao por feature).
+O ZapZap usa a arquitetura **MVP (Model-View-Presenter)** com **Contracts** (interfaces abstratas) para desacoplar a View do Presenter. Nao usa nenhum pacote de gerenciamento de estado — o estado e gerenciado manualmente com `setState()` nas Views e `ValueNotifier` nos Services.
+
+A estrutura de pastas e **Layer-First** (organizada por camada, nao por feature).
 
 **O que significa cada parte:**
 
-| Sigla | Significado | No ZapZap |
-|-------|-------------|-----------|
-| **Model** | Objetos de dominio, dados e repositorios | `Message`, `ChatContact`, `Group`, `Status`, `AppThemeModel`, `ChatRepository` |
-| **View** | Interface do usuario | Screens e Widgets (`ChatList`, `ContactsList`, `MobileChatScreen`) |
-| **Controller** | Logica de negocio e gerenciamento de estado | ChangeNotifier classes (`ChatController`, `GroupController`, `ThemeController`) |
-
-**O que significa "Layer-First":**
-O codigo e organizado por camada (`models/`, `controllers/`, `views/`), nao por feature. Todas as telas ficam em `views/screens/`, todos os controllers em `controllers/`, etc.
+| Camada | Significado | No ZapZap |
+|--------|-------------|-----------|
+| **Model** | Objetos de dominio e dados | `Message`, `ChatContact`, `Group`, `Status`, `AppThemeModel` |
+| **View** | Interface do usuario (implements Contract) | Screens e Widgets (`MobileChatScreen`, `ContactsList`) |
+| **Presenter** | Logica de negocio, ponte entre View e dados | `MobileChatPresenter`, `ContactsListPresenter` |
+| **Contract** | Interface abstrata que define comunicacao View ↔ Presenter | `MobileChatViewContract`, `ContactsListViewContract` |
+| **Repository** | Acesso a dados (mock ou Firebase) | `ChatRepository`, `GroupRepository` |
+| **Service** | Servicos transversais (singleton) | `ThemeService` |
 
 ---
 
@@ -45,40 +46,41 @@ O codigo e organizado por camada (`models/`, `controllers/`, `views/`), nao por 
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                     VIEW (UI)                           │
+│                      VIEW (UI)                           │
 │                                                         │
-│   StatelessWidget / StatefulWidget                      │
-│   context.watch<Controller>() → reage a mudancas        │
-│   context.read<Controller>() → dispara acoes            │
+│   StatefulWidget implements ViewContract                │
+│   Chama metodos do Presenter para acoes                 │
+│   Recebe dados via callbacks do Contract (setState)     │
 │                                                         │
-│   Exemplos: ChatList, ContactsList, MobileChatScreen    │
-└───────────────────────┬─────────────────────────────────┘
-                        │ observa / chama
-┌───────────────────────▼─────────────────────────────────┐
-│                  CONTROLLER                              │
+│   Exemplos: MobileChatScreen, ContactsList,             │
+│             DesignSettingsScreen                        │
+└────────────────┬──────────────────────┬─────────────────┘
+                 │ chama metodos        ▲ callbacks via Contract
+                 │                      │
+┌────────────────▼──────────────────────┴─────────────────┐
+│                    PRESENTER                             │
 │                                                         │
-│   ChangeNotifier → guarda e gerencia o estado           │
-│   Exposto via ChangeNotifierProvider (MultiProvider)     │
-│   Chama metodos do Repository                           │
-│   Chama notifyListeners() apos operacoes                │
+│   Contem logica de negocio                              │
+│   Recebe ViewContract no construtor                     │
+│   Chama _view.showXxx() para atualizar a UI             │
+│   Usa Repository/Service para dados                     │
 │                                                         │
-│   Exemplos: ChatController, GroupController,             │
-│             ThemeController, StatusController            │
-└───────────────────────┬─────────────────────────────────┘
-                        │ usa
-┌───────────────────────▼─────────────────────────────────┐
-│                  REPOSITORY (Data Access)                │
-│                                                         │
-│   Classe pura que abstrai a fonte de dados              │
-│   Instanciada diretamente pelo Controller               │
-│   Hoje: dados mock em memoria                           │
-│   Amanha: Firebase Firestore / Storage                  │
-│                                                         │
-│   Exemplos: ChatRepository, GroupRepository,            │
-│             StatusRepository, ContactRepository         │
-└───────────────────────┬─────────────────────────────────┘
-                        │ manipula
-┌───────────────────────▼─────────────────────────────────┐
+│   Exemplos: MobileChatPresenter, ContactsListPresenter  │
+└────────────────┬────────────────────────────────────────┘
+                 │ usa
+       ┌─────────┴─────────┐
+       ▼                   ▼
+┌──────────────┐   ┌──────────────────┐
+│  REPOSITORY  │   │     SERVICE      │
+│              │   │                  │
+│  Singleton   │   │  Singleton       │
+│  Dados mock  │   │  ValueNotifier   │
+│              │   │                  │
+│  ChatRepo    │   │  ThemeService    │
+│  GroupRepo   │   │                  │
+└──────┬───────┘   └──────────────────┘
+       ▼
+┌─────────────────────────────────────────────────────────┐
 │                     MODEL (Dominio)                     │
 │                                                         │
 │   Classes imutaveis com dados do dominio                │
@@ -96,16 +98,37 @@ O codigo e organizado por camada (`models/`, `controllers/`, `views/`), nao por 
 
 ```
 lib/
-├── main.dart                              # Entry point, MultiProvider, MaterialApp
+├── main.dart                              # Entry point, ValueListenableBuilder + ThemeService
 ├── router.dart                            # Rotas nomeadas centralizadas
 │
-├── controllers/                           # C — Logica de negocio (ChangeNotifier)
-│   ├── chat_controller.dart               #   Contatos, mensagens, reply
-│   ├── group_controller.dart              #   Grupos
-│   ├── status_controller.dart             #   Status/Stories
-│   ├── contact_controller.dart            #   Busca de contatos
-│   ├── theme_controller.dart              #   Tema customizavel
-│   └── auth_controller.dart               #   Autenticacao
+├── contracts/                             # Interfaces View ↔ Presenter
+│   ├── contacts_list_contract.dart
+│   ├── groups_list_contract.dart
+│   ├── mobile_chat_contract.dart
+│   ├── create_group_contract.dart
+│   ├── select_contacts_contract.dart
+│   ├── select_contacts_group_contract.dart
+│   ├── status_contacts_contract.dart
+│   ├── design_settings_contract.dart
+│   ├── login_contract.dart
+│   ├── otp_contract.dart
+│   └── user_info_contract.dart
+│
+├── presenters/                            # P — Logica de negocio
+│   ├── contacts_list_presenter.dart
+│   ├── groups_list_presenter.dart
+│   ├── mobile_chat_presenter.dart
+│   ├── create_group_presenter.dart
+│   ├── select_contacts_presenter.dart
+│   ├── select_contacts_group_presenter.dart
+│   ├── status_contacts_presenter.dart
+│   ├── design_settings_presenter.dart
+│   ├── login_presenter.dart
+│   ├── otp_presenter.dart
+│   └── user_info_presenter.dart
+│
+├── services/                              # Servicos singleton transversais
+│   └── theme_service.dart                 #   ThemeService (ValueNotifier<AppThemeModel>)
 │
 ├── models/                                # M — Dados e acesso a dados
 │   ├── user_model.dart
@@ -115,7 +138,7 @@ lib/
 │   ├── group.dart
 │   ├── app_theme_model.dart               #   Modelo de tema com presets
 │   └── repositories/                      #   Acesso a dados (mock/Firebase)
-│       ├── chat_repository.dart
+│       ├── chat_repository.dart           #     Singleton (.instance)
 │       ├── group_repository.dart
 │       ├── status_repository.dart
 │       ├── contact_repository.dart
@@ -124,28 +147,28 @@ lib/
 │
 ├── views/                                 # V — Tudo que e UI
 │   ├── screens/
-│   │   ├── mobile_layout_screen.dart      #   Tela principal com TabBar
-│   │   ├── mobile_chat_screen.dart        #   Tela de conversa
-│   │   ├── select_contacts_screen.dart    #   Selecionar contato
-│   │   ├── create_group_screen.dart       #   Criar grupo
-│   │   ├── status_contacts_screen.dart    #   Lista de status
-│   │   ├── status_screen.dart             #   Visualizar status
-│   │   ├── design_settings_screen.dart    #   Config de tema
-│   │   ├── landing_screen.dart            #   Tela inicial
-│   │   ├── login_screen.dart              #   Login por telefone
-│   │   ├── otp_screen.dart                #   Verificacao OTP
-│   │   └── user_information_screen.dart   #   Dados do usuario
+│   │   ├── mobile_layout_screen.dart      #   Tela principal com TabBar (puro UI)
+│   │   ├── mobile_chat_screen.dart        #   Tela de conversa (implements Contract)
+│   │   ├── select_contacts_screen.dart    #   Selecionar contato (implements Contract)
+│   │   ├── create_group_screen.dart       #   Criar grupo (implements Contract)
+│   │   ├── status_contacts_screen.dart    #   Lista de status (implements Contract)
+│   │   ├── status_screen.dart             #   Visualizar status (puro UI)
+│   │   ├── design_settings_screen.dart    #   Config de tema (implements Contract)
+│   │   ├── landing_screen.dart            #   Tela inicial (puro UI)
+│   │   ├── login_screen.dart              #   Login por telefone (implements Contract)
+│   │   ├── otp_screen.dart                #   Verificacao OTP (implements Contract)
+│   │   └── user_information_screen.dart   #   Dados do usuario (implements Contract)
 │   └── widgets/
-│       ├── contacts_list.dart             #   Lista de conversas
-│       ├── chat_list.dart                 #   Lista de mensagens
-│       ├── bottom_chat_field.dart         #   Campo de input + enviar
+│       ├── contacts_list.dart             #   Lista de conversas (implements Contract)
+│       ├── groups_list.dart               #   Lista de grupos (implements Contract)
+│       ├── select_contacts_group.dart     #   Selecao de membros (implements Contract)
+│       ├── chat_list.dart                 #   Lista de mensagens (puro UI)
+│       ├── bottom_chat_field.dart         #   Campo de input + enviar (puro UI)
+│       ├── message_reply_preview.dart     #   Preview de reply (puro UI)
 │       ├── my_message_card.dart           #   Balao do usuario
 │       ├── sender_message_card.dart       #   Balao do contato
-│       ├── message_reply_preview.dart     #   Preview de reply
 │       ├── display_text_image_gif.dart    #   Renderiza tipo de midia
 │       ├── video_player_item.dart         #   Player de video
-│       ├── groups_list.dart               #   Lista de grupos
-│       ├── select_contacts_group.dart     #   Selecao de membros
 │       ├── color_picker_tile.dart         #   Seletor de cor
 │       ├── font_picker_tile.dart          #   Seletor de fonte
 │       ├── profile_avatar.dart            #   Avatar com foto ou letra
@@ -157,6 +180,7 @@ lib/
     ├── colors.dart                        #   Cores constantes
     ├── mock_profile_pics.dart             #   URLs de fotos mock
     ├── utils.dart                         #   Utilitarios
+    ├── message_reply.dart                 #   Model de reply
     └── enums/
         └── message_enum.dart              #   Tipos de mensagem
 ```
@@ -165,38 +189,40 @@ lib/
 
 ## Fluxo de Dados
 
-### Leitura (UI pega dados)
+### Leitura (Presenter envia dados para a View)
 
 ```
-Widget                     Provider/Context              Controller              Repository
-  │                            │                            │                      │
-  │  context.watch<Ctrl>()     │                            │                      │
-  │ ──────────────────────────►│                            │                      │
-  │                            │  acessa getter              │                      │
-  │                            │ ──────────────────────────►│                      │
-  │                            │                            │  _repo.getData()     │
-  │                            │                            │ ────────────────────►│
-  │                            │                            │  ◄──── List<T>       │
-  │  ◄─── List<T> (getter)    │                            │                      │
-  │                            │                            │                      │
-```
-
-### Escrita (UI envia dados)
-
-```
-Widget                     Controller                   Repository
+View                     Presenter                   Repository
   │                          │                            │
-  │  context.read<Ctrl>()    │                            │
-  │  .sendMessage(...)       │                            │
+  │  _presenter.loadXxx()    │                            │
   │ ────────────────────────►│                            │
-  │                          │  _repo.sendMessage(...)    │
+  │                          │  _repo.getData()           │
+  │                          │ ──────────────────────────►│
+  │                          │  ◄──── List<T>             │
+  │                          │                            │
+  │  _view.showXxx(data)     │                            │
+  │ ◄────────────────────────│  (callback via Contract)   │
+  │                          │                            │
+  │  setState(() => ...)     │                            │
+  │  (UI rebuida)            │                            │
+```
+
+### Escrita (View dispara acao no Presenter)
+
+```
+View                     Presenter                   Repository
+  │                          │                            │
+  │  _presenter.doAction()   │                            │
+  │ ────────────────────────►│                            │
+  │                          │  _repo.saveData(...)       │
   │                          │ ──────────────────────────►│
   │                          │                            │ (salva no mock/firebase)
-  │                          │  notifyListeners()         │
-  │                          │ ◄────                      │
   │                          │                            │
-  │  ◄─── rebuild (watch)   │                            │
+  │  _view.showUpdated(...)  │                            │
+  │ ◄────────────────────────│  (callback via Contract)   │
   │                          │                            │
+  │  setState(() => ...)     │                            │
+  │  (UI rebuida)            │                            │
 ```
 
 ---
@@ -235,24 +261,29 @@ class Message {
 | `Status` | username, photoUrl[], profilePic, createdAt | Stories 24h |
 | `UserModel` | name, uid, profilePic, isOnline | Perfil do usuario |
 | `AppThemeModel` | primaryColor, fontFamily, fontSize | Configuracao de tema |
+| `MessageReply` | message, isMe, messageEnum | Estado de resposta a mensagem |
 
 ---
 
 ## Camada de Acesso a Dados (Repository)
 
-Repositories abstraem a fonte de dados. Hoje usam dados mock em memoria,
-mas podem ser trocados por Firebase sem mudar nada na UI.
+Repositories abstraem a fonte de dados. Usam o padrao **singleton** (`static final instance`).
+Hoje usam dados mock em memoria, mas podem ser trocados por Firebase sem mudar o Presenter.
 
 ### Exemplo: ChatRepository
 
 ```dart
 class ChatRepository {
-  final List<ChatContact> _contacts;          // dados em memoria
+  static final ChatRepository instance = ChatRepository._();
+
+  final List<ChatContact> _contacts;
   final Map<String, List<Message>> _messages;
 
-  ChatRepository()
+  ChatRepository._()
       : _contacts = List.from(_mockContacts),
         _messages = _buildMockMessages();
+
+  String get currentUserId => _currentUserId;
 
   // LEITURA - retorna copias imutaveis
   List<ChatContact> getContacts() {
@@ -267,6 +298,7 @@ class ChatRepository {
   // ESCRITA - modifica dados internos
   void sendMessage({
     required String contactId,
+    required String contactName,
     required String text,
     required MessageEnum type,
     // ...
@@ -280,33 +312,83 @@ class ChatRepository {
 }
 ```
 
-### Padrao importante: List.unmodifiable()
+### Padrao singleton
+
+Cada repository expoe uma unica instancia via `static final instance`.
+Os Presenters acessam via `ChatRepository.instance`:
+
+```dart
+class MobileChatPresenter {
+  final ChatRepository _repo = ChatRepository.instance;
+  // ...
+}
+```
+
+### Padrao List.unmodifiable()
 
 O repository retorna listas **imutaveis**. Isso evita que a UI modifique
 os dados acidentalmente. Toda modificacao passa pelo repository.
 
 ---
 
-## Camada de Logica (Controller)
+## Camada de Contratos (Contract)
 
-Controllers estendem `ChangeNotifier` e sao o "cerebro" de cada funcionalidade.
-Guardam o estado, expoem metodos para a UI, e delegam operacoes para o Repository.
+Contracts sao **interfaces abstratas** que definem os metodos de callback
+entre o Presenter e a View. A View implementa o contract, e o Presenter
+chama seus metodos para atualizar a UI.
 
-### Exemplo: ChatController
+Isso desacopla o Presenter da View — o Presenter nao conhece Flutter,
+nao conhece `setState()`, nao conhece widgets. Ele so conhece o contract.
+
+### Exemplo: MobileChatViewContract
 
 ```dart
-class ChatController extends ChangeNotifier {
-  final ChatRepository _repo = ChatRepository();
+abstract class MobileChatViewContract {
+  void showMessages(List<Message> messages);
+  void showReplyPreview(MessageReply reply);
+  void clearReplyPreview();
+  void clearTextField();
+}
+```
 
-  // Reply state (estado de resposta)
+### Exemplo: ContactsListViewContract
+
+```dart
+abstract class ContactsListViewContract {
+  void showContacts(List<ChatContact> contacts);
+  void navigateToChat(String name, String uid);
+}
+```
+
+### Convencoes
+
+- Nome: `<Feature>ViewContract` (ex: `MobileChatViewContract`)
+- Arquivo: `lib/contracts/<feature>_contract.dart`
+- Metodos: verbos que descrevem o que a View deve fazer (`showXxx`, `clearXxx`, `navigateToXxx`)
+
+---
+
+## Camada de Logica (Presenter)
+
+Presenters contem a logica de negocio. Recebem o `ViewContract` no construtor
+e usam Repositories/Services para buscar e manipular dados.
+
+### Exemplo: MobileChatPresenter
+
+```dart
+class MobileChatPresenter {
+  final MobileChatViewContract _view;
+  final ChatRepository _repo = ChatRepository.instance;
+
   MessageReply? _currentReply;
-  MessageReply? get currentReply => _currentReply;
 
   String get currentUserId => _repo.currentUserId;
-  List<ChatContact> get contacts => _repo.getContacts();
 
-  List<Message> getMessages(String contactId) =>
-      _repo.getMessages(contactId);
+  MobileChatPresenter(this._view);
+
+  void loadMessages(String contactId) {
+    _view.showMessages(_repo.getMessages(contactId));
+  }
 
   void sendMessage({
     required String contactId,
@@ -321,142 +403,241 @@ class ChatController extends ChangeNotifier {
       type: type,
       repliedMessage: _currentReply?.message ?? '',
       repliedTo: _currentReply == null
-          ? ''
-          : _currentReply!.isMe ? 'Eu' : contactName,
+          ? '' : _currentReply!.isMe ? 'Eu' : contactName,
       repliedMessageType: _currentReply?.messageEnum ?? MessageEnum.text,
     );
     _currentReply = null;
-    notifyListeners();  // Avisa todas as Views que o estado mudou
+    _view.clearReplyPreview();
+    _view.clearTextField();
+    loadMessages(contactId);
   }
 
-  void setReply(MessageReply? reply) {
+  void setReply(MessageReply reply) {
     _currentReply = reply;
-    notifyListeners();
+    _view.showReplyPreview(reply);
   }
 
   void clearReply() {
     _currentReply = null;
-    notifyListeners();
+    _view.clearReplyPreview();
   }
 
   void markSeen(String contactId) {
     _repo.markMessagesSeen(contactId);
-    notifyListeners();
   }
 }
 ```
 
-### Como os Controllers sao registrados
-
-No `main.dart`, todos os Controllers sao registrados via `MultiProvider`:
+### Exemplo: ContactsListPresenter (simples)
 
 ```dart
-MultiProvider(
-  providers: [
-    ChangeNotifierProvider(create: (_) => ChatController()),
-    ChangeNotifierProvider(create: (_) => GroupController()),
-    ChangeNotifierProvider(create: (_) => StatusController()),
-    ChangeNotifierProvider(create: (_) => ContactController()),
-    ChangeNotifierProvider(create: (_) => ThemeController()),
-  ],
-  child: const ZapZapApp(),
-);
+class ContactsListPresenter {
+  final ContactsListViewContract _view;
+  final ChatRepository _repo = ChatRepository.instance;
+
+  ContactsListPresenter(this._view);
+
+  void loadContacts() {
+    _view.showContacts(_repo.getContacts());
+  }
+}
+```
+
+### Convencoes
+
+- Nome: `<Feature>Presenter` (ex: `MobileChatPresenter`)
+- Arquivo: `lib/presenters/<feature>_presenter.dart`
+- Recebe `ViewContract` como primeiro parametro do construtor
+- Guarda estado interno quando necessario (ex: `_currentReply`)
+- Chama `_view.xxxMethod()` para atualizar a UI
+
+---
+
+## Camada de Servicos (Service)
+
+Services sao **singletons** para funcionalidades transversais que nao pertencem
+a um unico Presenter. Usam `ValueNotifier` para notificar mudancas.
+
+### ThemeService
+
+O unico service do app. Gerencia o tema customizavel e persiste no SharedPreferences.
+
+```dart
+class ThemeService {
+  static final ThemeService instance = ThemeService._();
+  static const _key = 'app_theme';
+
+  final ValueNotifier<AppThemeModel> theme = ValueNotifier(const AppThemeModel());
+
+  ThemeService._() {
+    _loadTheme();   // carrega do SharedPreferences no boot
+  }
+
+  void setPrimaryColor(Color color) {
+    theme.value = theme.value.copyWith(primaryColor: color);
+    _saveTheme();   // persiste no SharedPreferences
+  }
+
+  void applyPreset(AppThemeModel preset) {
+    theme.value = preset;
+    _saveTheme();
+  }
+
+  void resetToDefault() {
+    theme.value = const AppThemeModel();
+    _saveTheme();
+  }
+  // ... setCores, setFontFamily, setFontSize
+}
+```
+
+### Como o ThemeService e usado
+
+**No `main.dart`** — rebuida todo o MaterialApp quando o tema muda:
+
+```dart
+ValueListenableBuilder<AppThemeModel>(
+  valueListenable: ThemeService.instance.theme,
+  builder: (context, appTheme, _) {
+    return MaterialApp(
+      theme: ThemeData.dark().copyWith(
+        scaffoldBackgroundColor: appTheme.backgroundColor,
+        appBarTheme: AppBarTheme(backgroundColor: appTheme.appBarColor),
+        // ...
+      ),
+    );
+  },
+)
+```
+
+**No DesignSettingsPresenter** — escuta mudancas via listener:
+
+```dart
+class DesignSettingsPresenter {
+  final ThemeService _service = ThemeService.instance;
+
+  DesignSettingsPresenter(this._view) {
+    _service.theme.addListener(_onThemeChanged);
+  }
+
+  void _onThemeChanged() {
+    _view.showTheme(_service.theme.value);
+  }
+
+  void dispose() {
+    _service.theme.removeListener(_onThemeChanged);
+  }
+}
 ```
 
 ---
 
 ## Camada de UI (View)
 
-Widgets usam `StatelessWidget` ou `StatefulWidget` e acessam os Controllers
-via `context.watch<T>()` (reativo) e `context.read<T>()` (acao unica).
+A camada de UI tem dois tipos de componentes:
 
-### Padroes de acesso
+### Smart Components (com Presenter)
 
-```dart
-// LEITURA REATIVA - widget rebuida quando o Controller chama notifyListeners()
-final contacts = context.watch<ChatController>().contacts;
-
-// ACAO - chama metodo no Controller (sem assinar mudancas)
-context.read<ChatController>().sendMessage(
-  contactId: uid,
-  text: 'Ola!',
-  type: MessageEnum.text,
-);
-
-// TEMA - qualquer widget pode acessar o tema
-final appTheme = context.watch<ThemeController>().theme;
-```
-
-### Exemplo: ContactsList Widget
+Telas e widgets que **buscam dados** e **contem interacoes de negocio**.
+Implementam um Contract e instanciam um Presenter no `initState`.
 
 ```dart
-class ContactsList extends StatelessWidget {
+class _MobileChatScreenState extends State<MobileChatScreen>
+    implements MobileChatViewContract {
+  late final MobileChatPresenter _presenter;
+  List<Message> _messages = [];
+  MessageReply? _currentReply;
+  final _messageController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _presenter = MobileChatPresenter(this);   // passa 'this' como Contract
+    _presenter.loadMessages(widget.uid);
+  }
+
+  // --- Callbacks do Contract (chamados pelo Presenter) ---
+
+  @override
+  void showMessages(List<Message> messages) {
+    setState(() => _messages = messages);
+  }
+
+  @override
+  void showReplyPreview(MessageReply reply) {
+    setState(() => _currentReply = reply);
+  }
+
+  @override
+  void clearReplyPreview() {
+    setState(() => _currentReply = null);
+  }
+
+  @override
+  void clearTextField() {
+    _messageController.clear();
+  }
+
+  // --- Build (UI pura) ---
+
   @override
   Widget build(BuildContext context) {
-    final chatCtrl = context.watch<ChatController>();
-    final contacts = chatCtrl.contacts;
-    final appTheme = context.watch<ThemeController>().theme;
-
-    return ListView.builder(
-      itemCount: contacts.length,
-      itemBuilder: (context, index) {
-        final contact = contacts[index];
-        return InkWell(
-          onTap: () => Navigator.pushNamed(
-            context,
-            MobileChatScreen.routeName,
-            arguments: {'name': contact.name, 'uid': contact.contactId},
-          ),
-          child: ListTile(
-            leading: ProfileAvatar(
-              imageUrl: contact.profilePic,
-              name: contact.name,
-            ),
-            title: Text(contact.name),
-            subtitle: Text(contact.lastMessage),
-            trailing: Text(DateFormat.Hm().format(contact.timeSent)),
-          ),
-        );
-      },
-    );
+    // Usa _messages, _currentReply, _messageController
+    // Chama _presenter.sendMessage(...) nos botoes
   }
 }
 ```
 
----
+### Dumb Components (sem Presenter)
 
-## Injecao de Dependencia
+Widgets puramente visuais que **recebem dados via parametros** e notificam
+o pai via **callbacks**. Nao tem logica de negocio, nao acessam repositories.
 
-O pacote `provider` faz DI automaticamente atraves do `MultiProvider` no `main.dart`.
-Qualquer widget na arvore pode acessar qualquer Controller.
+```dart
+class ChatList extends StatefulWidget {
+  final List<Message> messages;           // dados vem do pai
+  final String currentUserId;
+  final AppThemeModel appTheme;
+  final ValueChanged<MessageReply> onSwipeReply;   // callback pro pai
+  final VoidCallback onMessagesDisplayed;
 
-### Cadeia de dependencias completa
-
+  // Apenas gerencia ScrollController internamente
+}
 ```
-main.dart (MultiProvider)
-  ├── ChatController → ChatRepository
-  │     ├── ContactsList (context.watch)
-  │     ├── ChatList (context.watch)
-  │     ├── BottomChatField (context.watch + context.read)
-  │     └── MessageReplyPreview (context.watch)
-  │
-  ├── GroupController → GroupRepository
-  │     ├── GroupsList (context.watch)
-  │     └── CreateGroupScreen (context.read)
-  │
-  ├── ContactController → ContactRepository
-  │     ├── SelectContactsScreen (context.watch)
-  │     └── SelectContactsGroup (context.watch)
-  │
-  ├── StatusController → StatusRepository
-  │     └── StatusContactsScreen (context.watch)
-  │
-  └── ThemeController → SharedPreferences
-        ├── main.dart / MaterialApp (context.watch)
-        ├── ChatList (context.watch, cores dos baloes)
-        ├── BottomChatField (context.watch, cor da barra)
-        └── DesignSettingsScreen (context.watch + context.read)
+
+```dart
+class BottomChatField extends StatefulWidget {
+  final MessageReply? messageReply;       // dados vem do pai
+  final AppThemeModel appTheme;
+  final TextEditingController messageController;
+  final ValueChanged<String> onSend;      // callback pro pai
+  final VoidCallback onCancelReply;
+
+  // Apenas gerencia _showSendButton internamente
+}
 ```
+
+### Quais componentes sao Smart vs Dumb?
+
+| Componente | Tipo | Motivo |
+|-----------|------|--------|
+| `MobileChatScreen` | Smart | Busca mensagens, envia mensagem, gerencia reply |
+| `ContactsList` | Smart | Busca lista de contatos do repository |
+| `GroupsList` | Smart | Busca lista de grupos do repository |
+| `SelectContactsScreen` | Smart | Busca contatos, pesquisa, navega |
+| `SelectContactsGroup` | Smart | Busca contatos, gerencia selecao |
+| `CreateGroupScreen` | Smart | Cria grupo no repository |
+| `StatusContactsScreen` | Smart | Busca status dos contatos |
+| `DesignSettingsScreen` | Smart | Altera tema via ThemeService |
+| `LoginScreen` | Smart | Envia telefone para auth |
+| `OtpScreen` | Smart | Verifica OTP |
+| `UserInformationScreen` | Smart | Salva dados do usuario |
+| `ChatList` | Dumb | Apenas exibe lista de mensagens recebida via param |
+| `BottomChatField` | Dumb | Apenas campo de texto com callback |
+| `MessageReplyPreview` | Dumb | Apenas exibe preview de reply |
+| `MobileLayoutScreen` | Dumb | Apenas TabBar e navegacao |
+| `StatusScreen` | Dumb | Apenas PageView para visualizar fotos |
+| `LandingScreen` | Dumb | Apenas botao de navegacao |
 
 ---
 
@@ -495,6 +676,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
 | `/design-settings` | DesignSettingsScreen | nenhum |
 | `/login` | LoginScreen | nenhum |
 | `/otp` | OTPScreen | `verificationId` |
+| `/user-info` | UserInformationScreen | nenhum |
 
 ---
 
@@ -503,17 +685,21 @@ Route<dynamic> generateRoute(RouteSettings settings) {
 O tema e customizavel pelo usuario e persiste entre sessoes via SharedPreferences.
 
 ```
-Usuario muda cor
-  └── context.read<ThemeController>().setPrimaryColor(cor)
-        ├── _theme = _theme.copyWith(primaryColor: cor)
-        ├── notifyListeners()    → UI rebuida
-        └── _saveTheme()         → salva SharedPreferences
+Usuario muda cor na DesignSettingsScreen
+  └── _presenter.setPrimaryColor(cor)
+        └── ThemeService.instance.setPrimaryColor(cor)
+              ├── theme.value = theme.value.copyWith(primaryColor: cor)
+              │     └── ValueNotifier notifica listeners
+              │           ├── main.dart rebuida MaterialApp (tema global)
+              │           └── DesignSettingsPresenter._onThemeChanged()
+              │                 └── _view.showTheme(theme) → setState → preview atualiza
+              └── _saveTheme() → persiste no SharedPreferences
 
 App reinicia
-  └── ThemeController() construtor
-        └── _loadTheme()         → carrega SharedPreferences
-              └── _theme = AppThemeModel.fromMap(json)
-              └── notifyListeners()  → UI usa tema salvo
+  └── ThemeService._() construtor
+        └── _loadTheme() → carrega do SharedPreferences
+              └── theme.value = AppThemeModel.fromMap(json)
+                    └── ValueNotifier notifica → UI usa tema salvo
 ```
 
 ### Pre-sets disponiveis
@@ -523,7 +709,7 @@ App reinicia
 | WhatsApp Original | Verde escuro, fundo preto, baloes verdes |
 | Dark | Tons escuros, azul accent |
 | Light | Fundo claro, cores suaves |
-| Custom | Usuario escolhe cada cor individualmente |
+| Custom | Usuario escolhe cada cor/fonte individualmente |
 
 ---
 
@@ -532,83 +718,44 @@ App reinicia
 Passo a passo de quando o usuario digita e envia uma mensagem:
 
 ```
-1. Usuario digita no TextField (BottomChatField)
+1. Usuario digita no TextField (BottomChatField - dumb widget)
    └── setState() local atualiza _showSendButton
 
 2. Usuario aperta botao Enviar
-   └── _sendTextMessage() e chamado
+   └── BottomChatField chama widget.onSend(text) — callback pro pai
 
-3. _sendTextMessage() executa:
+3. MobileChatScreen recebe o callback:
+   └── _presenter.sendMessage(
+         contactId: uid,
+         contactName: name,
+         text: text,
+         type: MessageEnum.text,
+       )
 
-   a) Chama o Controller para enviar:
-      context.read<ChatController>().sendMessage(
-        contactId: uid,
-        contactName: name,
-        text: 'Ola!',
-        type: MessageEnum.text,
-      );
+4. MobileChatPresenter.sendMessage() executa:
 
-   b) Dentro de ChatController.sendMessage():
-      _repo.sendMessage(...)           // salva no repository
-      _currentReply = null             // limpa reply
-      notifyListeners()                // avisa todas as Views
+   a) Salva no repository:
+      _repo.sendMessage(contactId, text, ...)
 
-   c) Limpa o campo de texto:
-      _messageController.clear();
-      setState(() => _showSendButton = false);
+   b) Limpa o estado de reply:
+      _currentReply = null
 
-4. Views que usam context.watch<ChatController>() sao rebuidas:
-   - ChatList → nova mensagem aparece
-   - ContactsList → lastMessage e horario atualizam
-   - BottomChatField → reply preview some (se havia reply)
+   c) Chama callbacks do Contract na View:
+      _view.clearReplyPreview()  → setState(() => _currentReply = null)
+      _view.clearTextField()     → _messageController.clear()
+
+   d) Recarrega mensagens:
+      loadMessages(contactId)
+      └── _view.showMessages(messages)  → setState(() => _messages = messages)
+
+5. A View rebuida com os novos dados:
+   - ChatList (dumb) → nova mensagem aparece (recebeu via param)
+   - BottomChatField (dumb) → reply preview some, campo limpo
 ```
-
----
-
-## Vantagens e Desvantagens
-
-### Vantagens do MVC + Provider
-
-| Vantagem | Explicacao |
-|----------|-----------|
-| **Simplicidade** | Padrao bem conhecido, facil de entender |
-| **Pouco boilerplate** | Cada feature precisa so de Controller + Repository |
-| **Provider e idiomatico** | Pacote recomendado pela comunidade Flutter |
-| **Reatividade** | context.watch() rebuida a UI automaticamente |
-| **Facil de debugar** | Fluxo de dados linear e previsivel |
-| **Troca facil de dados** | Mudar mock → Firebase so altera o Repository |
-
-### Desvantagens
-
-| Desvantagem | Explicacao |
-|-------------|-----------|
-| **Controller pode crescer** | "Massive Controller" se nao disciplinar |
-| **Acoplamento View-Controller** | View conhece o Controller diretamente |
-| **Testabilidade media** | Precisa de Provider setup nos testes |
-| **Estado compartilhado** | Varias Views compartilham o mesmo Controller |
-| **Menos granular** | Mudanca no Controller rebuida TODAS as Views que o observam |
-
----
-
-## Branches de Arquitetura
-
-Este projeto e refatorado em diferentes arquiteturas para comparacao:
-
-| Branch | Arquitetura | Status |
-|--------|-------------|--------|
-| `mvvm` | MVVM (Model-View-ViewModel) + Riverpod | Concluida |
-| `mvc` | MVC (Model-View-Controller) + Provider | Atual |
-| `mvp` | MVP (Model-View-Presenter) | Pendente |
-| `clean-architecture` | Clean Architecture | Pendente |
-
-Cada branch mantem a mesma funcionalidade, mudando apenas a organizacao
-e o padrao arquitetural.
 
 ---
 
 ## Referencias
 
-- [Provider Package](https://pub.dev/packages/provider)
-- [MVC Pattern](https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93controller)
-- [Arquitetura MVC em Flutter (Medium)](https://medium.com/@natanlimap/arquitetura-mvc-em-aplicativos-flutter-32917cceb3b8)
-- [Projeto de referencia original](https://github.com/Kakomo/zapzap)
+- [MVP Pattern](https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93presenter)
+- [Projeto de referencia original](https://github.com/Kakomo/flutter-whatsapp-clone)

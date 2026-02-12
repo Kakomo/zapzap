@@ -1,19 +1,53 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
-import 'package:zapzap/controllers/group_controller.dart';
+import 'package:zapzap/contracts/groups_list_contract.dart';
+import 'package:zapzap/presenters/groups_list_presenter.dart';
+import 'package:zapzap/models/group.dart';
 import 'package:zapzap/utils/colors.dart';
 import 'package:zapzap/views/screens/create_group_screen.dart';
 import 'package:zapzap/views/screens/mobile_chat_screen.dart';
 
-class GroupsList extends StatelessWidget {
+class GroupsList extends StatefulWidget {
   const GroupsList({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final groups = context.watch<GroupController>().groups;
+  State<GroupsList> createState() => _GroupsListState();
+}
 
-    if (groups.isEmpty) {
+class _GroupsListState extends State<GroupsList>
+    implements GroupsListViewContract {
+  late final GroupsListPresenter _presenter;
+  List<Group> _groups = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _presenter = GroupsListPresenter(this);
+    _presenter.loadGroups();
+  }
+
+  @override
+  void showGroups(List<Group> groups) {
+    setState(() => _groups = groups);
+  }
+
+  @override
+  void navigateToChat(String name, String groupId) {
+    Navigator.pushNamed(
+      context,
+      MobileChatScreen.routeName,
+      arguments: {'name': name, 'uid': groupId, 'isGroup': true},
+    );
+  }
+
+  @override
+  void navigateToCreateGroup() {
+    Navigator.pushNamed(context, CreateGroupScreen.routeName);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_groups.isEmpty) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -28,9 +62,7 @@ class GroupsList extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             TextButton.icon(
-              onPressed: () {
-                Navigator.pushNamed(context, CreateGroupScreen.routeName);
-              },
+              onPressed: navigateToCreateGroup,
               icon: const Icon(Icons.add),
               label: const Text('Criar grupo'),
             ),
@@ -40,23 +72,13 @@ class GroupsList extends StatelessWidget {
     }
 
     return ListView.builder(
-      itemCount: groups.length,
+      itemCount: _groups.length,
       itemBuilder: (context, index) {
-        final group = groups[index];
+        final group = _groups[index];
         return Column(
           children: [
             InkWell(
-              onTap: () {
-                Navigator.pushNamed(
-                  context,
-                  MobileChatScreen.routeName,
-                  arguments: {
-                    'name': group.name,
-                    'uid': group.groupId,
-                    'isGroup': true,
-                  },
-                );
-              },
+              onTap: () => navigateToChat(group.name, group.groupId),
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 8.0),
                 child: ListTile(

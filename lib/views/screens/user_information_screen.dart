@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:zapzap/controllers/auth_controller.dart';
+import 'package:zapzap/contracts/user_info_contract.dart';
+import 'package:zapzap/presenters/user_info_presenter.dart';
 import 'package:zapzap/utils/utils.dart';
 
 class UserInformationScreen extends StatefulWidget {
@@ -14,9 +14,17 @@ class UserInformationScreen extends StatefulWidget {
   State<UserInformationScreen> createState() => _UserInformationScreenState();
 }
 
-class _UserInformationScreenState extends State<UserInformationScreen> {
+class _UserInformationScreenState extends State<UserInformationScreen>
+    implements UserInfoViewContract {
+  late final UserInfoPresenter _presenter;
   final nameController = TextEditingController();
   File? image;
+
+  @override
+  void initState() {
+    super.initState();
+    _presenter = UserInfoPresenter(this);
+  }
 
   @override
   void dispose() {
@@ -24,20 +32,24 @@ class _UserInformationScreenState extends State<UserInformationScreen> {
     super.dispose();
   }
 
+  @override
+  void showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
   void selectImage() async {
     image = await pickImageFromGallery(context);
     setState(() {});
   }
 
-  void storeUserData() async {
-    String name = nameController.text.trim();
-    if (name.isNotEmpty) {
-      context.read<AuthController>().saveUserDataToFirebase(
-            context,
-            name,
-            image,
-          );
-    }
+  void storeUserData() {
+    _presenter.saveUserData(
+      context,
+      nameController.text.trim(),
+      image,
+    );
   }
 
   @override

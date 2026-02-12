@@ -1,21 +1,37 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:zapzap/controllers/auth_controller.dart';
+import 'package:zapzap/contracts/otp_contract.dart';
+import 'package:zapzap/presenters/otp_presenter.dart';
 import 'package:zapzap/utils/colors.dart';
 
-class OTPScreen extends StatelessWidget {
+class OTPScreen extends StatefulWidget {
   static const routeName = '/otp';
 
   final String verificationId;
 
   const OTPScreen({super.key, required this.verificationId});
 
-  void verifyOTP(BuildContext context, String userOTP) {
-    context.read<AuthController>().verifyOTP(
-          context,
-          verificationId,
-          userOTP,
-        );
+  @override
+  State<OTPScreen> createState() => _OTPScreenState();
+}
+
+class _OTPScreenState extends State<OTPScreen> implements OtpViewContract {
+  late final OtpPresenter _presenter;
+
+  @override
+  void initState() {
+    super.initState();
+    _presenter = OtpPresenter(this);
+  }
+
+  @override
+  void showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  void _verifyOTP(String userOTP) {
+    _presenter.verifyOTP(context, widget.verificationId, userOTP);
   }
 
   @override
@@ -44,7 +60,7 @@ class OTPScreen extends StatelessWidget {
                 keyboardType: TextInputType.number,
                 onChanged: (val) {
                   if (val.length == 6) {
-                    verifyOTP(context, val.trim());
+                    _verifyOTP(val.trim());
                   }
                 },
               ),

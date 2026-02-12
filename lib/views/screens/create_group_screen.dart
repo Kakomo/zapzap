@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:zapzap/controllers/group_controller.dart';
+import 'package:zapzap/contracts/create_group_contract.dart';
+import 'package:zapzap/presenters/create_group_presenter.dart';
 import 'package:zapzap/utils/colors.dart';
 import 'package:zapzap/views/widgets/select_contacts_group.dart';
 
@@ -13,8 +13,17 @@ class CreateGroupScreen extends StatefulWidget {
   State<CreateGroupScreen> createState() => _CreateGroupScreenState();
 }
 
-class _CreateGroupScreenState extends State<CreateGroupScreen> {
+class _CreateGroupScreenState extends State<CreateGroupScreen>
+    implements CreateGroupViewContract {
+  late final CreateGroupPresenter _presenter;
   final _groupNameController = TextEditingController();
+  final _groupContactsKey = GlobalKey<SelectContactsGroupState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _presenter = CreateGroupPresenter(this);
+  }
 
   @override
   void dispose() {
@@ -22,32 +31,24 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
     super.dispose();
   }
 
-  void _createGroup() {
-    final name = _groupNameController.text.trim();
-    final members = SelectContactsGroup.selectedMembers;
+  @override
+  void showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
 
-    if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Digite o nome do grupo')),
-      );
-      return;
-    }
-
-    if (members.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Selecione pelo menos 1 membro')),
-      );
-      return;
-    }
-
-    context.read<GroupController>().createGroup(
-          name: name,
-          members: members,
-        );
-
-    SelectContactsGroup.selectedMembers = [];
-
+  @override
+  void closeScreen() {
     Navigator.pop(context);
+  }
+
+  void _createGroup() {
+    final members = _groupContactsKey.currentState?.selectedIds ?? [];
+    _presenter.createGroup(
+      name: _groupNameController.text.trim(),
+      members: members,
+    );
   }
 
   @override
@@ -93,7 +94,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          const Expanded(child: SelectContactsGroup()),
+          Expanded(child: SelectContactsGroup(key: _groupContactsKey)),
         ],
       ),
       floatingActionButton: FloatingActionButton(

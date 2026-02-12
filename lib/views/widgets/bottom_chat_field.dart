@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:zapzap/controllers/chat_controller.dart';
-import 'package:zapzap/controllers/theme_controller.dart';
+import 'package:zapzap/models/app_theme_model.dart';
 import 'package:zapzap/utils/colors.dart';
-import 'package:zapzap/utils/enums/message_enum.dart';
+import 'package:zapzap/utils/message_reply.dart';
 import 'package:zapzap/views/widgets/message_reply_preview.dart';
 
 class BottomChatField extends StatefulWidget {
-  final String contactId;
-  final String contactName;
+  final MessageReply? messageReply;
+  final AppThemeModel appTheme;
+  final TextEditingController messageController;
+  final ValueChanged<String> onSend;
+  final VoidCallback onCancelReply;
 
   const BottomChatField({
     super.key,
-    required this.contactId,
-    required this.contactName,
+    required this.messageReply,
+    required this.appTheme,
+    required this.messageController,
+    required this.onSend,
+    required this.onCancelReply,
   });
 
   @override
@@ -21,48 +25,32 @@ class BottomChatField extends StatefulWidget {
 }
 
 class _BottomChatFieldState extends State<BottomChatField> {
-  final _messageController = TextEditingController();
   bool _showSendButton = false;
-
-  @override
-  void dispose() {
-    _messageController.dispose();
-    super.dispose();
-  }
 
   void _sendTextMessage() {
     if (!_showSendButton) return;
-
-    context.read<ChatController>().sendMessage(
-          contactId: widget.contactId,
-          contactName: widget.contactName,
-          text: _messageController.text.trim(),
-          type: MessageEnum.text,
-        );
-
-    setState(() {
-      _messageController.clear();
-      _showSendButton = false;
-    });
+    widget.onSend(widget.messageController.text.trim());
+    setState(() => _showSendButton = false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final chatCtrl = context.watch<ChatController>();
-    final messageReply = chatCtrl.currentReply;
-    final isShowingReply = messageReply != null;
-    final appTheme = context.watch<ThemeController>().theme;
+    final isShowingReply = widget.messageReply != null;
 
     return Column(
       children: [
-        if (isShowingReply) const MessageReplyPreview(),
+        if (isShowingReply)
+          MessageReplyPreview(
+            messageReply: widget.messageReply!,
+            onCancelReply: widget.onCancelReply,
+          ),
         Row(
           children: [
             Expanded(
               child: Container(
                 margin: const EdgeInsets.only(left: 6, bottom: 8),
                 decoration: BoxDecoration(
-                  color: appTheme.chatBarColor,
+                  color: widget.appTheme.chatBarColor,
                   borderRadius: BorderRadius.circular(25),
                 ),
                 child: Row(
@@ -73,7 +61,7 @@ class _BottomChatFieldState extends State<BottomChatField> {
                     ),
                     Expanded(
                       child: TextField(
-                        controller: _messageController,
+                        controller: widget.messageController,
                         onChanged: (val) {
                           setState(() {
                             _showSendButton = val.trim().isNotEmpty;
@@ -104,7 +92,7 @@ class _BottomChatFieldState extends State<BottomChatField> {
               padding: const EdgeInsets.only(bottom: 8, right: 4, left: 4),
               child: CircleAvatar(
                 radius: 25,
-                backgroundColor: appTheme.primaryColor,
+                backgroundColor: widget.appTheme.primaryColor,
                 child: GestureDetector(
                   onTap: _sendTextMessage,
                   child: Icon(
