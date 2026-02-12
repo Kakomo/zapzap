@@ -3,7 +3,7 @@
 > **Branch origem:** `mvp` (Layer-First MVP)
 > **Branch destino:** `clean-architecture`
 > **Atualizado em:** 2026-02-12
-> **Status Geral:** PASSO 8 - Feature Contacts (proximo)
+> **Status Geral:** PASSO 10 - Limpeza Final (proximo)
 
 ---
 
@@ -158,31 +158,33 @@ Migrar status/stories para Clean Architecture.
 - [x] 7.11 Rodar `flutter analyze` — zero erros
 - [x] 7.12 Commit: "feat: status feature completa — domain, data e presentation"
 
-### PASSO 8: Feature Contacts [STATUS: PENDENTE]
+### PASSO 8: Feature Contacts [STATUS: CONCLUIDO]
 
 Migrar selecao de contatos para Clean Architecture.
 
-- [ ] 8.1 Criar `features/contacts/domain/repositories/contact_repository.dart` (abstract)
-- [ ] 8.2 Criar `features/contacts/domain/usecases/get_contacts.dart`
-- [ ] 8.3 Criar `features/contacts/data/datasources/contact_local_data_source.dart` — mock
-- [ ] 8.4 Criar `features/contacts/data/repositories/contact_repository_impl.dart`
-- [ ] 8.5 Criar `features/contacts/presentation/providers/contact_providers.dart`
-- [ ] 8.6 Criar `features/contacts/presentation/notifiers/contacts_notifier.dart`
-- [ ] 8.7 Migrar screen: select_contacts_screen
-- [ ] 8.8 Deletar contracts e presenters de contacts
-- [ ] 8.9 Rodar `flutter analyze` — zero erros
-- [ ] 8.10 Commit: "feat: contacts feature completa — domain, data e presentation"
+- [x] 8.1 Criar `features/contacts/domain/entities/contact_entity.dart`
+- [x] 8.2 Criar `features/contacts/domain/repositories/contact_repository.dart` (abstract com Either)
+- [x] 8.3 Criar `features/contacts/domain/usecases/get_contacts.dart` e `search_contacts.dart`
+- [x] 8.4 Criar `features/contacts/data/datasources/contact_local_data_source.dart` — mock 9 contatos
+- [x] 8.5 Criar `features/contacts/data/datasources/contact_remote_data_source.dart` — stub
+- [x] 8.6 Criar `features/contacts/data/repositories/contact_repository_impl.dart`
+- [x] 8.7 Criar `features/contacts/presentation/providers/contact_providers.dart`
+- [x] 8.8 Criar `features/contacts/presentation/notifiers/contacts_notifier.dart` — AsyncValue + search
+- [x] 8.9 Migrar screen: select_contacts_screen (ConsumerStatefulWidget)
+- [x] 8.10 Atualizar select_contacts_group para usar contact providers
+- [x] 8.11 Deletar contracts, presenters e views de contacts
+- [x] 8.12 Rodar `flutter analyze` — zero erros
 
-### PASSO 9: Feature Settings [STATUS: PENDENTE]
+### PASSO 9: Feature Settings [STATUS: CONCLUIDO]
 
 Migrar tela de design/tema (usa theme provider do core).
 
-- [ ] 9.1 Criar `features/settings/presentation/providers/settings_providers.dart`
-- [ ] 9.2 Migrar `design_settings_screen.dart` → `features/settings/presentation/screens/`
-- [ ] 9.3 Migrar `color_picker_tile.dart` e `font_picker_tile.dart` → `features/settings/presentation/widgets/`
-- [ ] 9.4 Deletar contract e presenter de design_settings
-- [ ] 9.5 Rodar `flutter analyze` — zero erros
-- [ ] 9.6 Commit: "feat: settings feature — presentation com theme provider"
+- [x] 9.1 Migrar `design_settings_screen.dart` → ConsumerWidget com ref.watch(themeProvider)
+- [x] 9.2 Migrar `color_picker_tile.dart` e `font_picker_tile.dart` → `features/settings/presentation/widgets/`
+- [x] 9.3 Atualizar router.dart e mobile_layout_screen.dart com novos imports
+- [x] 9.4 Deletar contract, presenter e views de design_settings
+- [x] 9.5 Rodar `flutter analyze` — zero erros
+- [x] 9.6 Commit: "feat: contacts e settings features — Clean Architecture completa"
 
 ### PASSO 10: Limpeza Final [STATUS: PENDENTE]
 
@@ -421,6 +423,7 @@ lib/
 | 2026-02-12 | Passo 5 | Auth completa: UserEntity, abstract AuthRepository, 3 use cases, UserModel, AuthLocalDataSourceImpl (mock), AuthNotifier com AuthState, 4 screens migradas para ConsumerStatefulWidget, contracts/presenters deletados |
 | 2026-02-12 | Passo 6 | Groups completa: GroupEntity, abstract GroupRepository, 3 use cases, GroupModel, GroupLocalDataSourceImpl, GroupsNotifier (AsyncValue + createGroup), create_group_screen (ConsumerStatefulWidget), groups_list (ConsumerWidget), select_contacts_group |
 | 2026-02-12 | Passo 7 | Status completa: StatusEntity, abstract StatusRepository, GetStatusContacts use case, StatusModel, StatusLocalDataSourceImpl (mock 4 contatos), StatusNotifier (AsyncValue), status_contacts (ConsumerWidget), status_screen (usa StatusEntity) |
+| 2026-02-12 | Passo 8-9 | Contacts completa: ContactEntity, abstract ContactRepository, GetContacts/SearchContacts use cases, ContactLocalDataSourceImpl (9 mock), SelectContactsNotifier (AsyncValue + search), select_contacts_screen (ConsumerStatefulWidget), select_contacts_group migrado. Settings: DesignSettingsScreen migrado para ConsumerWidget com themeProvider, ColorPickerTile/FontPickerTile movidos, DesignSettingsPresenter/ThemeService eliminados |
 
 ---
 
