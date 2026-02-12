@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zapzap/core/utils/colors.dart';
 import 'package:zapzap/core/utils/mock_profile_pics.dart';
 import 'package:zapzap/core/widgets/profile_avatar.dart';
-import 'package:zapzap/models/repositories/contact_repository.dart';
+import 'package:zapzap/features/contacts/domain/entities/contact_entity.dart';
+import 'package:zapzap/features/contacts/presentation/providers/contact_providers.dart';
 
-class SelectContactsGroup extends StatefulWidget {
+class SelectContactsGroup extends ConsumerStatefulWidget {
   const SelectContactsGroup({super.key});
 
   @override
-  State<SelectContactsGroup> createState() => SelectContactsGroupState();
+  ConsumerState<SelectContactsGroup> createState() =>
+      SelectContactsGroupState();
 }
 
-class SelectContactsGroupState extends State<SelectContactsGroup> {
-  final SelectContactRepository _repo = SelectContactRepository();
-  late final List<ContactInfo> _contacts;
+class SelectContactsGroupState extends ConsumerState<SelectContactsGroup> {
+  List<ContactEntity> _contacts = [];
   final List<String> _selectedIds = [];
 
   List<String> get selectedIds => List.unmodifiable(_selectedIds);
@@ -21,7 +23,15 @@ class SelectContactsGroupState extends State<SelectContactsGroup> {
   @override
   void initState() {
     super.initState();
-    _contacts = _repo.getContacts();
+    _loadContacts();
+  }
+
+  Future<void> _loadContacts() async {
+    final result = await ref.read(getContactsUseCaseProvider)();
+    result.fold(
+      (_) {},
+      (contacts) => setState(() => _contacts = contacts),
+    );
   }
 
   void _toggleSelection(String id) {
