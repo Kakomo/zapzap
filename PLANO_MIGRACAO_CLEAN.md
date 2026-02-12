@@ -3,7 +3,7 @@
 > **Branch origem:** `mvp` (Layer-First MVP)
 > **Branch destino:** `clean-architecture`
 > **Atualizado em:** 2026-02-12
-> **Status Geral:** PASSO 7 - Feature Status (proximo)
+> **Status Geral:** PASSO 8 - Feature Contacts (proximo)
 
 ---
 
@@ -141,22 +141,22 @@ Migrar chat em grupo para Clean Architecture.
 - [x] 6.11 Rodar `flutter analyze` — zero erros
 - [x] 6.12 Commit: "feat: groups feature completa — domain, data e presentation"
 
-### PASSO 7: Feature Status [STATUS: PENDENTE]
+### PASSO 7: Feature Status [STATUS: CONCLUIDO]
 
 Migrar status/stories para Clean Architecture.
 
-- [ ] 7.1 Criar `features/status/domain/entities/status_entity.dart`
-- [ ] 7.2 Criar `features/status/domain/repositories/status_repository.dart` (abstract)
-- [ ] 7.3 Criar `features/status/domain/usecases/get_status_contacts.dart`
-- [ ] 7.4 Criar `features/status/data/models/status_model.dart`
-- [ ] 7.5 Criar `features/status/data/datasources/` — mock + stub
-- [ ] 7.6 Criar `features/status/data/repositories/status_repository_impl.dart`
-- [ ] 7.7 Criar `features/status/presentation/providers/status_providers.dart`
-- [ ] 7.8 Criar `features/status/presentation/notifiers/status_notifier.dart`
-- [ ] 7.9 Migrar screens: status_contacts, status_screen
-- [ ] 7.10 Deletar contracts e presenters de status
-- [ ] 7.11 Rodar `flutter analyze` — zero erros
-- [ ] 7.12 Commit: "feat: status feature completa — domain, data e presentation"
+- [x] 7.1 Criar `features/status/domain/entities/status_entity.dart`
+- [x] 7.2 Criar `features/status/domain/repositories/status_repository.dart` (abstract com Either)
+- [x] 7.3 Criar `features/status/domain/usecases/get_status_contacts.dart`
+- [x] 7.4 Criar `features/status/data/models/status_model.dart` — extends entity
+- [x] 7.5 Criar `features/status/data/datasources/` — StatusLocalDataSourceImpl (mock 4 contatos) + stub
+- [x] 7.6 Criar `features/status/data/repositories/status_repository_impl.dart`
+- [x] 7.7 Criar `features/status/presentation/providers/status_providers.dart`
+- [x] 7.8 Criar `features/status/presentation/notifiers/status_notifier.dart` — AsyncValue
+- [x] 7.9 Migrar screens: status_contacts (ConsumerWidget), status_screen (usa StatusEntity)
+- [x] 7.10 Deletar contracts, presenters e views antigas de status
+- [x] 7.11 Rodar `flutter analyze` — zero erros
+- [x] 7.12 Commit: "feat: status feature completa — domain, data e presentation"
 
 ### PASSO 8: Feature Contacts [STATUS: PENDENTE]
 
@@ -420,6 +420,7 @@ lib/
 | 2026-02-12 | Passo 4 | Chat presentation: chat_providers (DI wiring), ContactsNotifier (AsyncValue), ChatNotifier (family), 2 screens migradas (ConsumerWidget/ConsumerStatefulWidget), 8 widgets migrados, contracts/presenters deletados |
 | 2026-02-12 | Passo 5 | Auth completa: UserEntity, abstract AuthRepository, 3 use cases, UserModel, AuthLocalDataSourceImpl (mock), AuthNotifier com AuthState, 4 screens migradas para ConsumerStatefulWidget, contracts/presenters deletados |
 | 2026-02-12 | Passo 6 | Groups completa: GroupEntity, abstract GroupRepository, 3 use cases, GroupModel, GroupLocalDataSourceImpl, GroupsNotifier (AsyncValue + createGroup), create_group_screen (ConsumerStatefulWidget), groups_list (ConsumerWidget), select_contacts_group |
+| 2026-02-12 | Passo 7 | Status completa: StatusEntity, abstract StatusRepository, GetStatusContacts use case, StatusModel, StatusLocalDataSourceImpl (mock 4 contatos), StatusNotifier (AsyncValue), status_contacts (ConsumerWidget), status_screen (usa StatusEntity) |
 
 ---
 

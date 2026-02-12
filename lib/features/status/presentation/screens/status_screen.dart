@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:zapzap/core/widgets/profile_avatar.dart';
-import 'package:zapzap/models/status_model.dart';
+import 'package:zapzap/features/status/domain/entities/status_entity.dart';
 
 class StatusScreen extends StatefulWidget {
   static const routeName = '/status';
 
-  final Status status;
+  final StatusEntity status;
 
   const StatusScreen({super.key, required this.status});
 
@@ -33,7 +33,6 @@ class _StatusScreenState extends State<StatusScreen> {
         onTapUp: (details) {
           final width = MediaQuery.of(context).size.width;
           if (details.globalPosition.dx < width / 2) {
-            // Tap esquerda - anterior
             if (_currentIndex > 0) {
               _pageController.previousPage(
                 duration: const Duration(milliseconds: 300),
@@ -41,7 +40,6 @@ class _StatusScreenState extends State<StatusScreen> {
               );
             }
           } else {
-            // Tap direita - proximo
             if (_currentIndex < photos.length - 1) {
               _pageController.nextPage(
                 duration: const Duration(milliseconds: 300),
@@ -85,7 +83,6 @@ class _StatusScreenState extends State<StatusScreen> {
                 );
               },
             ),
-            // Header
             Positioned(
               top: 0,
               left: 0,
@@ -93,13 +90,13 @@ class _StatusScreenState extends State<StatusScreen> {
               child: SafeArea(
                 child: Column(
                   children: [
-                    // Progress indicators
                     Row(
                       children: List.generate(photos.length, (index) {
                         return Expanded(
                           child: Container(
                             height: 3,
-                            margin: const EdgeInsets.symmetric(horizontal: 2),
+                            margin:
+                                const EdgeInsets.symmetric(horizontal: 2),
                             decoration: BoxDecoration(
                               color: index <= _currentIndex
                                   ? Colors.white
@@ -112,7 +109,8 @@ class _StatusScreenState extends State<StatusScreen> {
                     ),
                     const SizedBox(height: 8),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 12),
                       child: Row(
                         children: [
                           IconButton(

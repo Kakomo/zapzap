@@ -5,8 +5,8 @@ import 'package:zapzap/features/auth/presentation/screens/otp_screen.dart';
 import 'package:zapzap/features/auth/presentation/screens/user_information_screen.dart';
 import 'package:zapzap/features/chat/presentation/screens/mobile_chat_screen.dart';
 import 'package:zapzap/features/groups/presentation/screens/create_group_screen.dart';
-import 'package:zapzap/views/screens/status_screen.dart';
-import 'package:zapzap/models/status_model.dart';
+import 'package:zapzap/features/status/presentation/screens/status_screen.dart';
+import 'package:zapzap/features/status/domain/entities/status_entity.dart';
 import 'package:zapzap/views/screens/select_contacts_screen.dart';
 import 'package:zapzap/views/screens/design_settings_screen.dart';
 import 'package:zapzap/features/chat/presentation/screens/mobile_layout_screen.dart';
@@ -27,7 +27,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
         builder: (context) => const UserInformationScreen(),
       );
     case StatusScreen.routeName:
-      final status = settings.arguments as Status;
+      final status = settings.arguments as StatusEntity;
       return MaterialPageRoute(
         builder: (context) => StatusScreen(status: status),
       );
