@@ -1,29 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:zapzap/contracts/create_group_contract.dart';
-import 'package:zapzap/presenters/create_group_presenter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zapzap/core/utils/colors.dart';
-import 'package:zapzap/views/widgets/select_contacts_group.dart';
+import 'package:zapzap/features/groups/presentation/notifiers/groups_notifier.dart';
+import 'package:zapzap/features/groups/presentation/widgets/select_contacts_group.dart';
 
-class CreateGroupScreen extends StatefulWidget {
+class CreateGroupScreen extends ConsumerStatefulWidget {
   static const routeName = '/create-group';
 
   const CreateGroupScreen({super.key});
 
   @override
-  State<CreateGroupScreen> createState() => _CreateGroupScreenState();
+  ConsumerState<CreateGroupScreen> createState() => _CreateGroupScreenState();
 }
 
-class _CreateGroupScreenState extends State<CreateGroupScreen>
-    implements CreateGroupViewContract {
-  late final CreateGroupPresenter _presenter;
+class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
   final _groupNameController = TextEditingController();
   final _groupContactsKey = GlobalKey<SelectContactsGroupState>();
-
-  @override
-  void initState() {
-    super.initState();
-    _presenter = CreateGroupPresenter(this);
-  }
 
   @override
   void dispose() {
@@ -31,24 +23,34 @@ class _CreateGroupScreenState extends State<CreateGroupScreen>
     super.dispose();
   }
 
-  @override
-  void showError(String message) {
+  void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
   }
 
-  @override
-  void closeScreen() {
-    Navigator.pop(context);
-  }
+  Future<void> _createGroup() async {
+    final name = _groupNameController.text.trim();
+    if (name.isEmpty) {
+      _showError('Digite o nome do grupo');
+      return;
+    }
 
-  void _createGroup() {
     final members = _groupContactsKey.currentState?.selectedIds ?? [];
-    _presenter.createGroup(
-      name: _groupNameController.text.trim(),
-      members: members,
+    if (members.isEmpty) {
+      _showError('Selecione pelo menos 1 membro');
+      return;
+    }
+
+    final notifier = ref.read(groupsNotifierProvider.notifier);
+    final success = await notifier.createGroup(
+      name: name,
+      selectedMembers: members,
     );
+
+    if (success && mounted) {
+      Navigator.pop(context);
+    }
   }
 
   @override
@@ -80,13 +82,13 @@ class _CreateGroupScreenState extends State<CreateGroupScreen>
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
                 'Membros: selecione abaixo',
-                style: const TextStyle(
+                style: TextStyle(
                   color: greyColor,
                   fontWeight: FontWeight.bold,
                 ),

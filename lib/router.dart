@@ -4,7 +4,7 @@ import 'package:zapzap/features/auth/presentation/screens/login_screen.dart';
 import 'package:zapzap/features/auth/presentation/screens/otp_screen.dart';
 import 'package:zapzap/features/auth/presentation/screens/user_information_screen.dart';
 import 'package:zapzap/features/chat/presentation/screens/mobile_chat_screen.dart';
-import 'package:zapzap/views/screens/create_group_screen.dart';
+import 'package:zapzap/features/groups/presentation/screens/create_group_screen.dart';
 import 'package:zapzap/views/screens/status_screen.dart';
 import 'package:zapzap/models/status_model.dart';
 import 'package:zapzap/views/screens/select_contacts_screen.dart';

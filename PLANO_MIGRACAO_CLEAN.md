@@ -3,7 +3,7 @@
 > **Branch origem:** `mvp` (Layer-First MVP)
 > **Branch destino:** `clean-architecture`
 > **Atualizado em:** 2026-02-12
-> **Status Geral:** PASSO 6 - Feature Groups (proximo)
+> **Status Geral:** PASSO 7 - Feature Status (proximo)
 
 ---
 
@@ -124,22 +124,22 @@ Migrar autenticacao para Clean Architecture.
 - [x] 5.12 Rodar `flutter analyze` — zero erros
 - [x] 5.13 Commit: "feat: auth feature completa — domain, data e presentation"
 
-### PASSO 6: Feature Groups [STATUS: PENDENTE]
+### PASSO 6: Feature Groups [STATUS: CONCLUIDO]
 
 Migrar chat em grupo para Clean Architecture.
 
-- [ ] 6.1 Criar `features/groups/domain/entities/group_entity.dart`
-- [ ] 6.2 Criar `features/groups/domain/repositories/group_repository.dart` (abstract)
-- [ ] 6.3 Criar `features/groups/domain/usecases/` — get_groups, create_group, send_group_message
-- [ ] 6.4 Criar `features/groups/data/models/group_model.dart`
-- [ ] 6.5 Criar `features/groups/data/datasources/` — mock + stub
-- [ ] 6.6 Criar `features/groups/data/repositories/group_repository_impl.dart`
-- [ ] 6.7 Criar `features/groups/presentation/providers/group_providers.dart`
-- [ ] 6.8 Criar `features/groups/presentation/notifiers/groups_notifier.dart`
-- [ ] 6.9 Migrar screens e widgets: create_group, groups_list, select_contacts_group
-- [ ] 6.10 Deletar contracts e presenters de groups
-- [ ] 6.11 Rodar `flutter analyze` — zero erros
-- [ ] 6.12 Commit: "feat: groups feature completa — domain, data e presentation"
+- [x] 6.1 Criar `features/groups/domain/entities/group_entity.dart`
+- [x] 6.2 Criar `features/groups/domain/repositories/group_repository.dart` (abstract com Either)
+- [x] 6.3 Criar `features/groups/domain/usecases/` — get_groups, create_group, send_group_message
+- [x] 6.4 Criar `features/groups/data/models/group_model.dart` — extends entity
+- [x] 6.5 Criar `features/groups/data/datasources/` — GroupLocalDataSourceImpl mock + GroupRemoteDataSource stub
+- [x] 6.6 Criar `features/groups/data/repositories/group_repository_impl.dart`
+- [x] 6.7 Criar `features/groups/presentation/providers/group_providers.dart`
+- [x] 6.8 Criar `features/groups/presentation/notifiers/groups_notifier.dart` — AsyncValue + createGroup
+- [x] 6.9 Migrar screens e widgets: create_group (ConsumerStatefulWidget), groups_list (ConsumerWidget), select_contacts_group
+- [x] 6.10 Deletar contracts, presenters e views antigas de groups
+- [x] 6.11 Rodar `flutter analyze` — zero erros
+- [x] 6.12 Commit: "feat: groups feature completa — domain, data e presentation"
 
 ### PASSO 7: Feature Status [STATUS: PENDENTE]
 
@@ -419,6 +419,7 @@ lib/
 | 2026-02-12 | Passo 3 | Chat data: MessageModel, ChatContactModel, ChatLocalDataSourceImpl com mock data, ChatRemoteDataSource stub, ChatRepositoryImpl com Either |
 | 2026-02-12 | Passo 4 | Chat presentation: chat_providers (DI wiring), ContactsNotifier (AsyncValue), ChatNotifier (family), 2 screens migradas (ConsumerWidget/ConsumerStatefulWidget), 8 widgets migrados, contracts/presenters deletados |
 | 2026-02-12 | Passo 5 | Auth completa: UserEntity, abstract AuthRepository, 3 use cases, UserModel, AuthLocalDataSourceImpl (mock), AuthNotifier com AuthState, 4 screens migradas para ConsumerStatefulWidget, contracts/presenters deletados |
+| 2026-02-12 | Passo 6 | Groups completa: GroupEntity, abstract GroupRepository, 3 use cases, GroupModel, GroupLocalDataSourceImpl, GroupsNotifier (AsyncValue + createGroup), create_group_screen (ConsumerStatefulWidget), groups_list (ConsumerWidget), select_contacts_group |
 
 ---
 
