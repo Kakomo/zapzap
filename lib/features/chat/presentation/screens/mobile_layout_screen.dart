@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zapzap/core/utils/colors.dart';
-import 'package:zapzap/views/widgets/contacts_list.dart';
+import 'package:zapzap/features/chat/presentation/widgets/contacts_list.dart';
 import 'package:zapzap/views/screens/create_group_screen.dart';
 import 'package:zapzap/views/widgets/groups_list.dart';
 import 'package:zapzap/views/screens/status_contacts_screen.dart';

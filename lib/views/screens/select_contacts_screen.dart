@@ -5,7 +5,7 @@ import 'package:zapzap/models/repositories/contact_repository.dart';
 import 'package:zapzap/core/utils/colors.dart';
 import 'package:zapzap/core/utils/mock_profile_pics.dart';
 import 'package:zapzap/core/widgets/profile_avatar.dart';
-import 'package:zapzap/views/screens/mobile_chat_screen.dart';
+import 'package:zapzap/features/chat/presentation/screens/mobile_chat_screen.dart';
 
 class SelectContactsScreen extends StatefulWidget {
   static const routeName = '/select-contact';

@@ -3,7 +3,7 @@
 > **Branch origem:** `mvp` (Layer-First MVP)
 > **Branch destino:** `clean-architecture`
 > **Atualizado em:** 2026-02-12
-> **Status Geral:** PASSO 4 - Chat Presentation Layer (proximo)
+> **Status Geral:** PASSO 5 - Feature Auth (proximo)
 
 ---
 
@@ -90,21 +90,21 @@ Criar a camada de dados com models, data sources e repository impl.
 - [x] 3.5 Criar `features/chat/data/repositories/chat_repository_impl.dart` — implements abstract, usa data sources
 - [x] 3.6 Commit: "feat: chat data layer — models, datasources e repository impl"
 
-### PASSO 4: Feature Chat — Presentation Layer [STATUS: PENDENTE]
+### PASSO 4: Feature Chat — Presentation Layer [STATUS: CONCLUIDO]
 
 Criar providers, notifiers e migrar screens/widgets.
 
-- [ ] 4.1 Criar `features/chat/presentation/providers/chat_providers.dart` — wiring Riverpod
-- [ ] 4.2 Criar `features/chat/presentation/notifiers/contacts_notifier.dart` — substitui ContactsListPresenter
-- [ ] 4.3 Criar `features/chat/presentation/notifiers/chat_notifier.dart` — substitui MobileChatPresenter
-- [ ] 4.4 Migrar `mobile_chat_screen.dart` → `features/chat/presentation/screens/` (ConsumerStatefulWidget)
-- [ ] 4.5 Migrar `mobile_layout_screen.dart` → `features/chat/presentation/screens/`
-- [ ] 4.6 Migrar widgets de chat → `features/chat/presentation/widgets/` (contacts_list, chat_list, bottom_chat_field, message cards, etc.)
-- [ ] 4.7 Atualizar router.dart com novos imports
-- [ ] 4.8 Deletar `contracts/contacts_list_contract.dart` e `contracts/mobile_chat_contract.dart`
-- [ ] 4.9 Deletar `presenters/contacts_list_presenter.dart` e `presenters/mobile_chat_presenter.dart`
-- [ ] 4.10 Rodar `flutter analyze` — zero erros
-- [ ] 4.11 Commit: "feat: chat presentation layer — providers, notifiers e screens migrados"
+- [x] 4.1 Criar `features/chat/presentation/providers/chat_providers.dart` — wiring Riverpod
+- [x] 4.2 Criar `features/chat/presentation/notifiers/contacts_notifier.dart` — substitui ContactsListPresenter
+- [x] 4.3 Criar `features/chat/presentation/notifiers/chat_notifier.dart` — substitui MobileChatPresenter
+- [x] 4.4 Migrar `mobile_chat_screen.dart` → `features/chat/presentation/screens/` (ConsumerStatefulWidget)
+- [x] 4.5 Migrar `mobile_layout_screen.dart` → `features/chat/presentation/screens/`
+- [x] 4.6 Migrar widgets de chat → `features/chat/presentation/widgets/` (contacts_list, chat_list, bottom_chat_field, message cards, etc.)
+- [x] 4.7 Atualizar router.dart, main.dart, select_contacts_screen, groups_list com novos imports
+- [x] 4.8 Deletar `contracts/contacts_list_contract.dart` e `contracts/mobile_chat_contract.dart`
+- [x] 4.9 Deletar `presenters/contacts_list_presenter.dart` e `presenters/mobile_chat_presenter.dart`
+- [x] 4.10 Rodar `flutter analyze` — zero erros (apenas warning pre-existente)
+- [x] 4.11 Commit: "feat: chat presentation layer — providers, notifiers e screens migrados"
 
 ### PASSO 5: Feature Auth [STATUS: PENDENTE]
 
@@ -417,6 +417,7 @@ lib/
 | 2026-02-12 | Passo 1 | Core criado: error/, usecases/, providers/, theme/, utils/, enums/, widgets/. Imports atualizados em 32 arquivos. main.dart com ProviderScope. |
 | 2026-02-12 | Passo 2 | Chat domain: MessageEntity, ChatContactEntity, abstract ChatRepository com Either, 4 use cases |
 | 2026-02-12 | Passo 3 | Chat data: MessageModel, ChatContactModel, ChatLocalDataSourceImpl com mock data, ChatRemoteDataSource stub, ChatRepositoryImpl com Either |
+| 2026-02-12 | Passo 4 | Chat presentation: chat_providers (DI wiring), ContactsNotifier (AsyncValue), ChatNotifier (family), 2 screens migradas (ConsumerWidget/ConsumerStatefulWidget), 8 widgets migrados, contracts/presenters deletados |
 
 ---
 

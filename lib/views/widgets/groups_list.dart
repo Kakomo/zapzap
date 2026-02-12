@@ -5,7 +5,7 @@ import 'package:zapzap/presenters/groups_list_presenter.dart';
 import 'package:zapzap/models/group.dart';
 import 'package:zapzap/core/utils/colors.dart';
 import 'package:zapzap/views/screens/create_group_screen.dart';
-import 'package:zapzap/views/screens/mobile_chat_screen.dart';
+import 'package:zapzap/features/chat/presentation/screens/mobile_chat_screen.dart';
 
 class GroupsList extends StatefulWidget {
   const GroupsList({super.key});

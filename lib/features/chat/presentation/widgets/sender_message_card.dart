@@ -1,30 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:swipe_to/swipe_to.dart';
 import 'package:zapzap/core/enums/message_enum.dart';
-import 'package:zapzap/views/widgets/display_text_image_gif.dart';
 import 'package:zapzap/core/theme/app_theme_model.dart';
+import 'package:zapzap/features/chat/presentation/widgets/display_text_image_gif.dart';
 
-class MyMessageCard extends StatelessWidget {
+class SenderMessageCard extends StatelessWidget {
   final String message;
   final String date;
   final MessageEnum type;
-  final VoidCallback onLeftSwipe;
+  final VoidCallback onRightSwipe;
   final String repliedText;
   final String username;
   final MessageEnum repliedMessageType;
-  final bool isSeen;
   final AppThemeModel appTheme;
 
-  const MyMessageCard({
+  const SenderMessageCard({
     super.key,
     required this.message,
     required this.date,
     required this.type,
-    required this.onLeftSwipe,
+    required this.onRightSwipe,
     required this.repliedText,
     required this.username,
     required this.repliedMessageType,
-    required this.isSeen,
     required this.appTheme,
   });
 
@@ -33,9 +31,9 @@ class MyMessageCard extends StatelessWidget {
     final isReplying = repliedText.isNotEmpty;
 
     return SwipeTo(
-      onLeftSwipe: (_) => onLeftSwipe(),
+      onRightSwipe: (_) => onRightSwipe(),
       child: Align(
-        alignment: Alignment.centerRight,
+        alignment: Alignment.centerLeft,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: MediaQuery.of(context).size.width - 45,
@@ -44,7 +42,7 @@ class MyMessageCard extends StatelessWidget {
             elevation: 1,
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            color: appTheme.messageColor,
+            color: appTheme.senderMessageColor,
             margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
             child: Stack(
               children: [
@@ -94,21 +92,11 @@ class MyMessageCard extends StatelessWidget {
                 Positioned(
                   bottom: 4,
                   right: 10,
-                  child: Row(
-                    children: [
-                      Text(
-                        date,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Colors.white60,
-                            ),
-                      ),
-                      const SizedBox(width: 5),
-                      Icon(
-                        isSeen ? Icons.done_all : Icons.done,
-                        size: 20,
-                        color: isSeen ? Colors.blue : Colors.white60,
-                      ),
-                    ],
+                  child: Text(
+                    date,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.white60,
+                        ),
                   ),
                 ),
               ],

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:intl/intl.dart';
 import 'package:zapzap/core/theme/app_theme_model.dart';
-import 'package:zapzap/models/message.dart';
 import 'package:zapzap/core/utils/message_reply.dart';
-import 'package:zapzap/views/widgets/my_message_card.dart';
-import 'package:zapzap/views/widgets/sender_message_card.dart';
+import 'package:zapzap/features/chat/domain/entities/message_entity.dart';
+import 'package:zapzap/features/chat/presentation/widgets/my_message_card.dart';
+import 'package:zapzap/features/chat/presentation/widgets/sender_message_card.dart';
 
 class ChatList extends StatefulWidget {
-  final List<Message> messages;
+  final List<MessageEntity> messages;
   final String currentUserId;
   final AppThemeModel appTheme;
   final ValueChanged<MessageReply> onSwipeReply;
