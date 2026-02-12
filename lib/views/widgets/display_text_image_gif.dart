@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:zapzap/utils/enums/message_enum.dart';
+import 'package:zapzap/core/enums/message_enum.dart';
 import 'package:zapzap/views/widgets/video_player_item.dart';
 
 class DisplayTextImageGIF extends StatelessWidget {

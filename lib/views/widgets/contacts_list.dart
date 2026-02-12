@@ -3,9 +3,9 @@ import 'package:intl/intl.dart';
 import 'package:zapzap/contracts/contacts_list_contract.dart';
 import 'package:zapzap/presenters/contacts_list_presenter.dart';
 import 'package:zapzap/models/chat_contact.dart';
-import 'package:zapzap/utils/colors.dart';
+import 'package:zapzap/core/utils/colors.dart';
 import 'package:zapzap/views/screens/mobile_chat_screen.dart';
-import 'package:zapzap/views/widgets/profile_avatar.dart';
+import 'package:zapzap/core/widgets/profile_avatar.dart';
 
 class ContactsList extends StatefulWidget {
   const ContactsList({super.key});

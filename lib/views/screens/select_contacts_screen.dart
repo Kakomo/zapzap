@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:zapzap/contracts/select_contacts_contract.dart';
 import 'package:zapzap/presenters/select_contacts_presenter.dart';
 import 'package:zapzap/models/repositories/contact_repository.dart';
-import 'package:zapzap/utils/colors.dart';
-import 'package:zapzap/utils/mock_profile_pics.dart';
-import 'package:zapzap/views/widgets/profile_avatar.dart';
+import 'package:zapzap/core/utils/colors.dart';
+import 'package:zapzap/core/utils/mock_profile_pics.dart';
+import 'package:zapzap/core/widgets/profile_avatar.dart';
 import 'package:zapzap/views/screens/mobile_chat_screen.dart';
 
 class SelectContactsScreen extends StatefulWidget {

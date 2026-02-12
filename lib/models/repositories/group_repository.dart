@@ -1,5 +1,5 @@
 import 'package:uuid/uuid.dart';
-import 'package:zapzap/utils/enums/message_enum.dart';
+import 'package:zapzap/core/enums/message_enum.dart';
 import 'package:zapzap/models/group.dart';
 import 'package:zapzap/models/message.dart';
 

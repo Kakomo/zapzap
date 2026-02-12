@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zapzap/contracts/design_settings_contract.dart';
 import 'package:zapzap/presenters/design_settings_presenter.dart';
-import 'package:zapzap/models/app_theme_model.dart';
+import 'package:zapzap/core/theme/app_theme_model.dart';
 import 'package:zapzap/views/widgets/color_picker_tile.dart';
 import 'package:zapzap/views/widgets/font_picker_tile.dart';
 

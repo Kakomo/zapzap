@@ -3,7 +3,7 @@
 > **Branch origem:** `mvp` (Layer-First MVP)
 > **Branch destino:** `clean-architecture`
 > **Atualizado em:** 2026-02-12
-> **Status Geral:** PASSO 1 - Core Foundation (proximo)
+> **Status Geral:** PASSO 2 - Chat Domain Layer (proximo)
 
 ---
 
@@ -33,24 +33,36 @@
 - [x] 0.3 Rodar `flutter pub get`
 - [x] 0.4 Commit: "chore: criar branch clean-architecture e adicionar dependencias"
 
-### PASSO 1: Core Foundation [STATUS: PENDENTE]
+### PASSO 1: Core Foundation [STATUS: CONCLUIDO]
 
 Criar a camada `core/` com classes base compartilhadas por todas as features.
 
-- [ ] 1.1 Criar `lib/core/error/failures.dart` — classes Failure (ServerFailure, CacheFailure)
-- [ ] 1.2 Criar `lib/core/error/exceptions.dart` — classes Exception
-- [ ] 1.3 Criar `lib/core/usecases/usecase.dart` — classe abstrata UseCase<Type, Params>
-- [ ] 1.4 Criar `lib/core/providers/core_providers.dart` — providers de Firebase, SharedPreferences
-- [ ] 1.5 Mover `utils/colors.dart` → `core/utils/colors.dart`
-- [ ] 1.6 Mover `utils/utils.dart` → `core/utils/utils.dart`
-- [ ] 1.7 Mover `utils/mock_profile_pics.dart` → `core/utils/mock_profile_pics.dart`
-- [ ] 1.8 Mover `utils/enums/message_enum.dart` → `core/enums/message_enum.dart`
-- [ ] 1.9 Mover `utils/message_reply.dart` → `core/utils/message_reply.dart`
-- [ ] 1.10 Mover widgets comuns → `core/widgets/` (custom_button, error, loader, profile_avatar)
-- [ ] 1.11 Mover `models/app_theme_model.dart` → `core/theme/app_theme_model.dart`
-- [ ] 1.12 Criar `core/theme/theme_provider.dart` — substituir ThemeService por Riverpod
-- [ ] 1.13 Atualizar `main.dart` — ProviderScope + ConsumerWidget para tema
-- [ ] 1.14 Atualizar todos os imports quebrados
+- [x] 1.1 Criar `lib/core/error/failures.dart` — classes 
+  Failure (ServerFailure, CacheFailure)
+- [x] 1.2 Criar `lib/core/error/exceptions.dart` — 
+  classes Exception
+- [x] 1.3 Criar `lib/core/usecases/usecase.dart` — 
+  classe abstrata UseCase<Type, Params>
+- [x] 1.4 Criar `lib/core/providers/core_providers.dart` 
+  — providers de Firebase, SharedPreferences
+- [x] 1.5 Mover `utils/colors.dart` → 
+  `core/utils/colors.dart`
+- [x] 1.6 Mover `utils/utils.dart` → `core/utils/utils.dart`
+- [x] 1.7 Mover `utils/mock_profile_pics.dart` → 
+  `core/utils/mock_profile_pics.dart`
+- [x] 1.8 Mover `utils/enums/message_enum.dart` → 
+  `core/enums/message_enum.dart`
+- [x] 1.9 Mover `utils/message_reply.dart` → 
+  `core/utils/message_reply.dart`
+- [x] 1.10 Mover widgets comuns → `core/widgets/` 
+  (custom_button, error, loader, profile_avatar)
+- [x] 1.11 Mover `models/app_theme_model.dart` → 
+  `core/theme/app_theme_model.dart`
+- [x] 1.12 Criar `core/theme/theme_provider.dart` — 
+  substituir ThemeService por Riverpod
+- [x] 1.13 Atualizar `main.dart` — ProviderScope + 
+  ConsumerWidget para tema
+- [x] 1.14 Atualizar todos os imports quebrados
 - [ ] 1.15 Rodar `flutter analyze` — zero erros
 - [ ] 1.16 Commit: "refactor: criar core/ com error handling, base usecase e theme provider"
 
@@ -402,6 +414,7 @@ lib/
 |------|-------|-----------|
 | 2026-02-12 | Planejamento | Plano de migracao criado |
 | 2026-02-12 | Passo 0 | Branch criada, flutter_riverpod e fpdart adicionados |
+| 2026-02-12 | Passo 1 | Core criado: error/, usecases/, providers/, theme/, utils/, enums/, widgets/. Imports atualizados em 32 arquivos. main.dart com ProviderScope. |
 
 ---
 

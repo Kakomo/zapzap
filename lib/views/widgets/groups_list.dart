@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:zapzap/contracts/groups_list_contract.dart';
 import 'package:zapzap/presenters/groups_list_presenter.dart';
 import 'package:zapzap/models/group.dart';
-import 'package:zapzap/utils/colors.dart';
+import 'package:zapzap/core/utils/colors.dart';
 import 'package:zapzap/views/screens/create_group_screen.dart';
 import 'package:zapzap/views/screens/mobile_chat_screen.dart';
 

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zapzap/utils/message_reply.dart';
+import 'package:zapzap/core/utils/message_reply.dart';
 import 'package:zapzap/views/widgets/display_text_image_gif.dart';
 
 class MessageReplyPreview extends StatelessWidget {

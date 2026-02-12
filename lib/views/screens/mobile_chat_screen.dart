@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:zapzap/contracts/mobile_chat_contract.dart';
 import 'package:zapzap/presenters/mobile_chat_presenter.dart';
-import 'package:zapzap/models/app_theme_model.dart';
+import 'package:zapzap/core/theme/app_theme_model.dart';
 import 'package:zapzap/models/message.dart';
 import 'package:zapzap/services/theme_service.dart';
-import 'package:zapzap/utils/colors.dart';
-import 'package:zapzap/utils/enums/message_enum.dart';
-import 'package:zapzap/utils/message_reply.dart';
-import 'package:zapzap/utils/mock_profile_pics.dart';
-import 'package:zapzap/views/widgets/profile_avatar.dart';
+import 'package:zapzap/core/utils/colors.dart';
+import 'package:zapzap/core/enums/message_enum.dart';
+import 'package:zapzap/core/utils/message_reply.dart';
+import 'package:zapzap/core/utils/mock_profile_pics.dart';
+import 'package:zapzap/core/widgets/profile_avatar.dart';
 import 'package:zapzap/views/widgets/bottom_chat_field.dart';
 import 'package:zapzap/views/widgets/chat_list.dart';
 

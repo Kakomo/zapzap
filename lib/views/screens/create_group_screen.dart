@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zapzap/contracts/create_group_contract.dart';
 import 'package:zapzap/presenters/create_group_presenter.dart';
-import 'package:zapzap/utils/colors.dart';
+import 'package:zapzap/core/utils/colors.dart';
 import 'package:zapzap/views/widgets/select_contacts_group.dart';
 
 class CreateGroupScreen extends StatefulWidget {

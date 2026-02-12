@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zapzap/utils/colors.dart';
-import 'package:zapzap/views/widgets/custom_button.dart';
+import 'package:zapzap/core/utils/colors.dart';
+import 'package:zapzap/core/widgets/custom_button.dart';
 
 class LandingScreen extends StatelessWidget {
   const LandingScreen({super.key});

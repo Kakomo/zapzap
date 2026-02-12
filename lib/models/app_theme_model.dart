@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:zapzap/utils/colors.dart' as c;
+import 'package:zapzap/core/utils/colors.dart' as c;
 
 class AppThemeModel {
   final Color primaryColor;

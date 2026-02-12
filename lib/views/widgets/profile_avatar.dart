@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:zapzap/utils/colors.dart';
+import 'package:zapzap/core/utils/colors.dart';
 
 /// Avatar reutilizavel que mostra foto de perfil (URL) ou letra fallback.
 class ProfileAvatar extends StatelessWidget {

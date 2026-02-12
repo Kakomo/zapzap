@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:zapzap/contracts/user_info_contract.dart';
 import 'package:zapzap/presenters/user_info_presenter.dart';
-import 'package:zapzap/utils/utils.dart';
+import 'package:zapzap/core/utils/utils.dart';
 
 class UserInformationScreen extends StatefulWidget {
   static const routeName = '/user-information';

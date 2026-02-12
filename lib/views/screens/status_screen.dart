@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zapzap/views/widgets/profile_avatar.dart';
+import 'package:zapzap/core/widgets/profile_avatar.dart';
 import 'package:zapzap/models/status_model.dart';
 
 class StatusScreen extends StatefulWidget {

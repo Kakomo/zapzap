@@ -2,8 +2,8 @@ import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:zapzap/contracts/login_contract.dart';
 import 'package:zapzap/presenters/login_presenter.dart';
-import 'package:zapzap/utils/colors.dart';
-import 'package:zapzap/views/widgets/custom_button.dart';
+import 'package:zapzap/core/utils/colors.dart';
+import 'package:zapzap/core/widgets/custom_button.dart';
 
 class LoginScreen extends StatefulWidget {
   static const routeName = '/login';

@@ -1,6 +1,6 @@
 import 'package:uuid/uuid.dart';
-import 'package:zapzap/utils/enums/message_enum.dart';
-import 'package:zapzap/utils/mock_profile_pics.dart';
+import 'package:zapzap/core/enums/message_enum.dart';
+import 'package:zapzap/core/utils/mock_profile_pics.dart';
 import 'package:zapzap/models/chat_contact.dart';
 import 'package:zapzap/models/message.dart';
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:swipe_to/swipe_to.dart';
-import 'package:zapzap/utils/enums/message_enum.dart';
+import 'package:zapzap/core/enums/message_enum.dart';
 import 'package:zapzap/views/widgets/display_text_image_gif.dart';
-import 'package:zapzap/models/app_theme_model.dart';
+import 'package:zapzap/core/theme/app_theme_model.dart';
 
 class SenderMessageCard extends StatelessWidget {
   final String message;

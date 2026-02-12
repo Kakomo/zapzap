@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zapzap/utils/colors.dart';
+import 'package:zapzap/core/utils/colors.dart';
 
 class CustomButton extends StatelessWidget {
   final String text;

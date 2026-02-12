@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:zapzap/utils/utils.dart';
+import 'package:zapzap/core/utils/utils.dart';
 import 'package:zapzap/models/user_model.dart';
 
 class AuthRepository {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zapzap/views/widgets/error.dart';
+import 'package:zapzap/core/widgets/error.dart';
 import 'package:zapzap/views/screens/login_screen.dart';
 import 'package:zapzap/views/screens/otp_screen.dart';
 import 'package:zapzap/views/screens/user_information_screen.dart';

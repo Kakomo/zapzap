@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zapzap/contracts/otp_contract.dart';
 import 'package:zapzap/presenters/otp_presenter.dart';
-import 'package:zapzap/utils/colors.dart';
+import 'package:zapzap/core/utils/colors.dart';
 
 class OTPScreen extends StatefulWidget {
   static const routeName = '/otp';

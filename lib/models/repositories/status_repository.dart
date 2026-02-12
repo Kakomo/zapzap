@@ -1,5 +1,5 @@
 import 'package:uuid/uuid.dart';
-import 'package:zapzap/utils/mock_profile_pics.dart';
+import 'package:zapzap/core/utils/mock_profile_pics.dart';
 import 'package:zapzap/models/status_model.dart';
 
 const _uuid = Uuid();

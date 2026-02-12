@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:intl/intl.dart';
-import 'package:zapzap/models/app_theme_model.dart';
+import 'package:zapzap/core/theme/app_theme_model.dart';
 import 'package:zapzap/models/message.dart';
-import 'package:zapzap/utils/message_reply.dart';
+import 'package:zapzap/core/utils/message_reply.dart';
 import 'package:zapzap/views/widgets/my_message_card.dart';
 import 'package:zapzap/views/widgets/sender_message_card.dart';
 

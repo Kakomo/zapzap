@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:zapzap/models/app_theme_model.dart';
-import 'package:zapzap/utils/colors.dart';
-import 'package:zapzap/utils/message_reply.dart';
+import 'package:zapzap/core/theme/app_theme_model.dart';
+import 'package:zapzap/core/utils/colors.dart';
+import 'package:zapzap/core/utils/message_reply.dart';
 import 'package:zapzap/views/widgets/message_reply_preview.dart';
 
 class BottomChatField extends StatefulWidget {

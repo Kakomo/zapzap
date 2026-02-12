@@ -3,8 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:zapzap/contracts/status_contacts_contract.dart';
 import 'package:zapzap/presenters/status_contacts_presenter.dart';
 import 'package:zapzap/models/status_model.dart';
-import 'package:zapzap/utils/colors.dart';
-import 'package:zapzap/views/widgets/profile_avatar.dart';
+import 'package:zapzap/core/utils/colors.dart';
+import 'package:zapzap/core/widgets/profile_avatar.dart';
 import 'package:zapzap/views/screens/status_screen.dart';
 
 class StatusContactsScreen extends StatefulWidget {
