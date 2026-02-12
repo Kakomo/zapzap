@@ -3,7 +3,7 @@
 > **Branch origem:** `mvp` (Layer-First MVP)
 > **Branch destino:** `clean-architecture`
 > **Atualizado em:** 2026-02-12
-> **Status Geral:** PASSO 2 - Chat Domain Layer (proximo)
+> **Status Geral:** PASSO 3 - Chat Data Layer (proximo)
 
 ---
 
@@ -66,18 +66,18 @@ Criar a camada `core/` com classes base compartilhadas por todas as features.
 - [ ] 1.15 Rodar `flutter analyze` — zero erros
 - [ ] 1.16 Commit: "refactor: criar core/ com error handling, base usecase e theme provider"
 
-### PASSO 2: Feature Chat — Domain Layer [STATUS: PENDENTE]
+### PASSO 2: Feature Chat — Domain Layer [STATUS: CONCLUIDO]
 
 Criar a camada de dominio da feature mais complexa (chat individual).
 
-- [ ] 2.1 Criar `features/chat/domain/entities/message_entity.dart` — entidade pura (sem toMap/fromMap)
-- [ ] 2.2 Criar `features/chat/domain/entities/chat_contact_entity.dart` — entidade pura
-- [ ] 2.3 Criar `features/chat/domain/repositories/chat_repository.dart` — interface abstrata com Either
-- [ ] 2.4 Criar `features/chat/domain/usecases/get_contacts.dart`
-- [ ] 2.5 Criar `features/chat/domain/usecases/get_messages.dart`
-- [ ] 2.6 Criar `features/chat/domain/usecases/send_message.dart`
-- [ ] 2.7 Criar `features/chat/domain/usecases/mark_messages_seen.dart`
-- [ ] 2.8 Commit: "feat: chat domain layer — entities, abstract repo e use cases"
+- [x] 2.1 Criar `features/chat/domain/entities/message_entity.dart` — entidade pura (sem toMap/fromMap)
+- [x] 2.2 Criar `features/chat/domain/entities/chat_contact_entity.dart` — entidade pura
+- [x] 2.3 Criar `features/chat/domain/repositories/chat_repository.dart` — interface abstrata com Either
+- [x] 2.4 Criar `features/chat/domain/usecases/get_contacts.dart`
+- [x] 2.5 Criar `features/chat/domain/usecases/get_messages.dart`
+- [x] 2.6 Criar `features/chat/domain/usecases/send_message.dart`
+- [x] 2.7 Criar `features/chat/domain/usecases/mark_messages_seen.dart`
+- [x] 2.8 Commit: "feat: chat domain layer — entities, abstract repo e use cases"
 
 ### PASSO 3: Feature Chat — Data Layer [STATUS: PENDENTE]
 
@@ -415,6 +415,7 @@ lib/
 | 2026-02-12 | Planejamento | Plano de migracao criado |
 | 2026-02-12 | Passo 0 | Branch criada, flutter_riverpod e fpdart adicionados |
 | 2026-02-12 | Passo 1 | Core criado: error/, usecases/, providers/, theme/, utils/, enums/, widgets/. Imports atualizados em 32 arquivos. main.dart com ProviderScope. |
+| 2026-02-12 | Passo 2 | Chat domain: MessageEntity, ChatContactEntity, abstract ChatRepository com Either, 4 use cases |
 
 ---
 
