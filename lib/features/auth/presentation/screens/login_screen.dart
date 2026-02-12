@@ -1,30 +1,23 @@
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:zapzap/contracts/login_contract.dart';
-import 'package:zapzap/presenters/login_presenter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zapzap/core/utils/colors.dart';
 import 'package:zapzap/core/widgets/custom_button.dart';
+import 'package:zapzap/features/auth/presentation/notifiers/auth_notifier.dart';
+import 'package:zapzap/features/auth/presentation/screens/otp_screen.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   static const routeName = '/login';
 
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen>
-    implements LoginViewContract {
-  late final LoginPresenter _presenter;
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final phoneController = TextEditingController();
   Country? country;
-
-  @override
-  void initState() {
-    super.initState();
-    _presenter = LoginPresenter(this);
-  }
 
   @override
   void dispose() {
@@ -32,8 +25,7 @@ class _LoginScreenState extends State<LoginScreen>
     super.dispose();
   }
 
-  @override
-  void showError(String message) {
+  void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
@@ -44,24 +36,41 @@ class _LoginScreenState extends State<LoginScreen>
       context: context,
       showPhoneCode: true,
       onSelect: (Country c) {
-        setState(() {
-          country = c;
-        });
+        setState(() => country = c);
       },
     );
   }
 
-  void sendPhoneNumber() {
+  Future<void> sendPhoneNumber() async {
     if (country == null) {
-      showError('Escolha um pais primeiro.');
+      _showError('Escolha um pais primeiro.');
       return;
     }
-    final phoneNumber = '+${country!.phoneCode}${phoneController.text.trim()}';
-    _presenter.signInWithPhone(context, phoneNumber);
+    final phone = phoneController.text.trim();
+    if (phone.isEmpty) {
+      _showError('Preencha todos os campos.');
+      return;
+    }
+
+    final phoneNumber = '+${country!.phoneCode}$phone';
+    final notifier = ref.read(authNotifierProvider.notifier);
+    final verificationId = await notifier.signInWithPhone(phoneNumber);
+
+    if (verificationId != null && mounted) {
+      Navigator.pushNamed(
+        context,
+        OTPScreen.routeName,
+        arguments: verificationId,
+      );
+    } else {
+      final error = ref.read(authNotifierProvider).error;
+      if (error != null && mounted) _showError(error);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authNotifierProvider);
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
@@ -84,8 +93,7 @@ class _LoginScreenState extends State<LoginScreen>
             const SizedBox(height: 5),
             Row(
               children: [
-                if (country != null)
-                  Text('+${country!.phoneCode}'),
+                if (country != null) Text('+${country!.phoneCode}'),
                 const SizedBox(width: 10),
                 Expanded(
                   child: TextField(
@@ -101,10 +109,12 @@ class _LoginScreenState extends State<LoginScreen>
             SizedBox(height: size.height * 0.35),
             SizedBox(
               width: 90,
-              child: CustomButton(
-                text: 'PROXIMO',
-                onPressed: sendPhoneNumber,
-              ),
+              child: authState.isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : CustomButton(
+                      text: 'PROXIMO',
+                      onPressed: sendPhoneNumber,
+                    ),
             ),
           ],
         ),

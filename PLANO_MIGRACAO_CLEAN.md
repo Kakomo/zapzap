@@ -3,7 +3,7 @@
 > **Branch origem:** `mvp` (Layer-First MVP)
 > **Branch destino:** `clean-architecture`
 > **Atualizado em:** 2026-02-12
-> **Status Geral:** PASSO 5 - Feature Auth (proximo)
+> **Status Geral:** PASSO 6 - Feature Groups (proximo)
 
 ---
 
@@ -106,23 +106,23 @@ Criar providers, notifiers e migrar screens/widgets.
 - [x] 4.10 Rodar `flutter analyze` — zero erros (apenas warning pre-existente)
 - [x] 4.11 Commit: "feat: chat presentation layer — providers, notifiers e screens migrados"
 
-### PASSO 5: Feature Auth [STATUS: PENDENTE]
+### PASSO 5: Feature Auth [STATUS: CONCLUIDO]
 
 Migrar autenticacao para Clean Architecture.
 
-- [ ] 5.1 Criar `features/auth/domain/entities/user_entity.dart`
-- [ ] 5.2 Criar `features/auth/domain/repositories/auth_repository.dart` (abstract)
-- [ ] 5.3 Criar `features/auth/domain/usecases/` — sign_in_with_phone, verify_otp, save_user_data
-- [ ] 5.4 Criar `features/auth/data/models/user_model.dart` — extends entity
-- [ ] 5.5 Criar `features/auth/data/datasources/auth_remote_data_source.dart` — stub Firebase
-- [ ] 5.6 Criar `features/auth/data/datasources/auth_local_data_source.dart` — mock
-- [ ] 5.7 Criar `features/auth/data/repositories/auth_repository_impl.dart`
-- [ ] 5.8 Criar `features/auth/presentation/providers/auth_providers.dart`
-- [ ] 5.9 Criar `features/auth/presentation/notifiers/auth_notifier.dart`
-- [ ] 5.10 Migrar screens: landing, login, otp, user_information → `features/auth/presentation/screens/`
-- [ ] 5.11 Deletar contracts e presenters de auth (login, otp, user_info)
-- [ ] 5.12 Rodar `flutter analyze` — zero erros
-- [ ] 5.13 Commit: "feat: auth feature completa — domain, data e presentation"
+- [x] 5.1 Criar `features/auth/domain/entities/user_entity.dart`
+- [x] 5.2 Criar `features/auth/domain/repositories/auth_repository.dart` (abstract com Either)
+- [x] 5.3 Criar `features/auth/domain/usecases/` — sign_in_with_phone, verify_otp, save_user_data
+- [x] 5.4 Criar `features/auth/data/models/user_model.dart` — extends entity
+- [x] 5.5 Criar `features/auth/data/datasources/auth_remote_data_source.dart` — stub Firebase
+- [x] 5.6 Criar `features/auth/data/datasources/auth_local_data_source.dart` — mock (aceita qualquer OTP)
+- [x] 5.7 Criar `features/auth/data/repositories/auth_repository_impl.dart`
+- [x] 5.8 Criar `features/auth/presentation/providers/auth_providers.dart`
+- [x] 5.9 Criar `features/auth/presentation/notifiers/auth_notifier.dart` — AuthState com isLoading/error
+- [x] 5.10 Migrar screens: landing, login, otp, user_information → ConsumerStatefulWidget
+- [x] 5.11 Deletar contracts e presenters de auth (login, otp, user_info) + views antigas
+- [x] 5.12 Rodar `flutter analyze` — zero erros
+- [x] 5.13 Commit: "feat: auth feature completa — domain, data e presentation"
 
 ### PASSO 6: Feature Groups [STATUS: PENDENTE]
 
@@ -418,6 +418,7 @@ lib/
 | 2026-02-12 | Passo 2 | Chat domain: MessageEntity, ChatContactEntity, abstract ChatRepository com Either, 4 use cases |
 | 2026-02-12 | Passo 3 | Chat data: MessageModel, ChatContactModel, ChatLocalDataSourceImpl com mock data, ChatRemoteDataSource stub, ChatRepositoryImpl com Either |
 | 2026-02-12 | Passo 4 | Chat presentation: chat_providers (DI wiring), ContactsNotifier (AsyncValue), ChatNotifier (family), 2 screens migradas (ConsumerWidget/ConsumerStatefulWidget), 8 widgets migrados, contracts/presenters deletados |
+| 2026-02-12 | Passo 5 | Auth completa: UserEntity, abstract AuthRepository, 3 use cases, UserModel, AuthLocalDataSourceImpl (mock), AuthNotifier com AuthState, 4 screens migradas para ConsumerStatefulWidget, contracts/presenters deletados |
 
 ---
 

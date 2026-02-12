@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:zapzap/contracts/otp_contract.dart';
-import 'package:zapzap/presenters/otp_presenter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zapzap/core/utils/colors.dart';
+import 'package:zapzap/features/auth/presentation/notifiers/auth_notifier.dart';
+import 'package:zapzap/features/auth/presentation/screens/user_information_screen.dart';
 
-class OTPScreen extends StatefulWidget {
+class OTPScreen extends ConsumerStatefulWidget {
   static const routeName = '/otp';
 
   final String verificationId;
@@ -11,27 +12,33 @@ class OTPScreen extends StatefulWidget {
   const OTPScreen({super.key, required this.verificationId});
 
   @override
-  State<OTPScreen> createState() => _OTPScreenState();
+  ConsumerState<OTPScreen> createState() => _OTPScreenState();
 }
 
-class _OTPScreenState extends State<OTPScreen> implements OtpViewContract {
-  late final OtpPresenter _presenter;
-
-  @override
-  void initState() {
-    super.initState();
-    _presenter = OtpPresenter(this);
-  }
-
-  @override
-  void showError(String message) {
+class _OTPScreenState extends ConsumerState<OTPScreen> {
+  void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
   }
 
-  void _verifyOTP(String userOTP) {
-    _presenter.verifyOTP(context, widget.verificationId, userOTP);
+  Future<void> _verifyOTP(String userOTP) async {
+    final notifier = ref.read(authNotifierProvider.notifier);
+    final success = await notifier.verifyOTP(
+      verificationId: widget.verificationId,
+      userOTP: userOTP,
+    );
+
+    if (success && mounted) {
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        UserInformationScreen.routeName,
+        (route) => false,
+      );
+    } else {
+      final error = ref.read(authNotifierProvider).error;
+      if (error != null && mounted) _showError(error);
+    }
   }
 
   @override

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:zapzap/core/widgets/error.dart';
-import 'package:zapzap/views/screens/login_screen.dart';
-import 'package:zapzap/views/screens/otp_screen.dart';
-import 'package:zapzap/views/screens/user_information_screen.dart';
+import 'package:zapzap/features/auth/presentation/screens/login_screen.dart';
+import 'package:zapzap/features/auth/presentation/screens/otp_screen.dart';
+import 'package:zapzap/features/auth/presentation/screens/user_information_screen.dart';
 import 'package:zapzap/features/chat/presentation/screens/mobile_chat_screen.dart';
 import 'package:zapzap/views/screens/create_group_screen.dart';
 import 'package:zapzap/views/screens/status_screen.dart';

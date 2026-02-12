@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:zapzap/core/utils/colors.dart';
 import 'package:zapzap/core/widgets/custom_button.dart';
+import 'package:zapzap/features/auth/presentation/screens/login_screen.dart';
 
 class LandingScreen extends StatelessWidget {
   const LandingScreen({super.key});
 
   void navigateToLoginScreen(BuildContext context) {
-    Navigator.pushNamed(context, '/login');
+    Navigator.pushNamed(context, LoginScreen.routeName);
   }
 
   @override

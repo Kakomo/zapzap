@@ -1,30 +1,25 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:zapzap/contracts/user_info_contract.dart';
-import 'package:zapzap/presenters/user_info_presenter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zapzap/core/utils/utils.dart';
+import 'package:zapzap/features/auth/presentation/notifiers/auth_notifier.dart';
+import 'package:zapzap/features/chat/presentation/screens/mobile_layout_screen.dart';
 
-class UserInformationScreen extends StatefulWidget {
+class UserInformationScreen extends ConsumerStatefulWidget {
   static const routeName = '/user-information';
 
   const UserInformationScreen({super.key});
 
   @override
-  State<UserInformationScreen> createState() => _UserInformationScreenState();
+  ConsumerState<UserInformationScreen> createState() =>
+      _UserInformationScreenState();
 }
 
-class _UserInformationScreenState extends State<UserInformationScreen>
-    implements UserInfoViewContract {
-  late final UserInfoPresenter _presenter;
+class _UserInformationScreenState
+    extends ConsumerState<UserInformationScreen> {
   final nameController = TextEditingController();
   File? image;
-
-  @override
-  void initState() {
-    super.initState();
-    _presenter = UserInfoPresenter(this);
-  }
 
   @override
   void dispose() {
@@ -32,8 +27,7 @@ class _UserInformationScreenState extends State<UserInformationScreen>
     super.dispose();
   }
 
-  @override
-  void showError(String message) {
+  void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
@@ -44,16 +38,34 @@ class _UserInformationScreenState extends State<UserInformationScreen>
     setState(() {});
   }
 
-  void storeUserData() {
-    _presenter.saveUserData(
-      context,
-      nameController.text.trim(),
-      image,
+  Future<void> storeUserData() async {
+    final name = nameController.text.trim();
+    if (name.isEmpty) {
+      _showError('Digite seu nome.');
+      return;
+    }
+
+    final notifier = ref.read(authNotifierProvider.notifier);
+    final success = await notifier.saveUserData(
+      name: name,
+      profilePicPath: image?.path,
     );
+
+    if (success && mounted) {
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        MobileLayoutScreen.routeName,
+        (route) => false,
+      );
+    } else {
+      final error = ref.read(authNotifierProvider).error;
+      if (error != null && mounted) _showError(error);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authNotifierProvider);
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
@@ -97,10 +109,12 @@ class _UserInformationScreenState extends State<UserInformationScreen>
                       ),
                     ),
                   ),
-                  IconButton(
-                    onPressed: storeUserData,
-                    icon: const Icon(Icons.done),
-                  ),
+                  authState.isLoading
+                      ? const CircularProgressIndicator()
+                      : IconButton(
+                          onPressed: storeUserData,
+                          icon: const Icon(Icons.done),
+                        ),
                 ],
               ),
             ],
